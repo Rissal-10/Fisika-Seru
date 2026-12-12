@@ -1,0 +1,6 @@
+{
+  "name": "FisikaSeru",
+  "description": "Platform web praktikum fisika interaktif ramah anak untuk siswa SD dan SMP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

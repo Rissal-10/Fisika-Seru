@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fredoka", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  /* Core Palette — Golden Voyage */
+  --color-ocean: #1F3B60;
+  --color-ocean-dark: #152842;
+  --color-marigold: #FFC24F;
+  --color-marigold-dark: #E09F2D;
+  --color-cream: #F5EAD8;
+  --color-ivory: #FFFBF2;
+  --color-sandstone: #E2D3BC;
+
+  /* Semantic & Lab Canvas */
+  --lab-force: #E05A47;
+  --lab-water: #2B7A9B;
+  --lab-success: #2E9B6B;
+  --lab-energy: #FFC24F;
+
+  /* Typography */
+  --text-primary: #1F3B60;
+  --text-on-dark: #F5EAD8;
+  --text-muted: #526785;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-cream);
+    color: var(--text-primary);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Tactile playful button surface feel */
+.tactile-btn {
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 140ms ease;
+}
+
+.tactile-btn:active:not(:disabled) {
+  transform: translateY(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
