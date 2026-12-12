@@ -8,6 +8,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { useExamLabContext } from '../../context/ExamContext';
 import { LabMode } from '../../types/lab';
 
 interface LabShellProps {
@@ -38,6 +39,8 @@ export function LabShell({
   bottomRack,
 }: LabShellProps) {
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const examCtx = useExamLabContext();
+  const isExamMode = Boolean(examCtx?.active);
 
   useEffect(() => {
     if (!isFullscreen) return;
@@ -56,61 +59,67 @@ export function LabShell({
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
-              onClick={onBack}
+              onClick={isExamMode ? examCtx?.onExitWithoutFinish : onBack}
               className="tactile-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#2B7A9B]/60 bg-[#152842] px-3 py-1.5 text-sm font-semibold text-[#F5EAD8] shadow-[0_2px_0_0_#0D1A2B] hover:bg-[#1A3152] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC24F]"
             >
               <ArrowLeft className="h-4 w-4 text-[#FFC24F]" />
-              <span>Kembali</span>
+              <span>{isExamMode ? 'Kembali ke Ujian' : 'Kembali'}</span>
             </button>
             <h1 className="font-display text-lg sm:text-xl font-bold text-[#F5EAD8] truncate">
-              {title}
+              {isExamMode && examCtx
+                ? `Ujian (${examCtx.challengeOrder}/${examCtx.totalChallenges}) · ${title}`
+                : title}
             </h1>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            {/* Mode Switcher */}
-            <div
-              className="inline-flex items-center rounded-xl border border-[#2B7A9B]/50 bg-[#152842] p-1"
-              role="group"
-              aria-label="Pilih mode praktikum"
-            >
-              <button
-                type="button"
-                onClick={() => onModeChange('sandbox')}
-                aria-pressed={mode === 'sandbox'}
-                className={`min-h-[44px] rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC24F] ${
-                  mode === 'sandbox'
-                    ? 'bg-[#2B7A9B] text-[#FFFBF2] shadow-sm'
-                    : 'text-[#F5EAD8]/80 hover:text-[#F5EAD8]'
-                }`}
-              >
-                Mode Bebas
-              </button>
-              <button
-                type="button"
-                onClick={() => onModeChange('mission')}
-                aria-pressed={mode === 'mission'}
-                className={`min-h-[44px] rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC24F] ${
-                  mode === 'mission'
-                    ? 'bg-[#FFC24F] text-[#1F3B60] shadow-sm'
-                    : 'text-[#F5EAD8]/80 hover:text-[#F5EAD8]'
-                }`}
-              >
-                Mode Misi
-              </button>
-            </div>
+            {!isExamMode && (
+              <>
+                {/* Mode Switcher */}
+                <div
+                  className="inline-flex items-center rounded-xl border border-[#2B7A9B]/50 bg-[#152842] p-1"
+                  role="group"
+                  aria-label="Pilih mode praktikum"
+                >
+                  <button
+                    type="button"
+                    onClick={() => onModeChange('sandbox')}
+                    aria-pressed={mode === 'sandbox'}
+                    className={`min-h-[44px] rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC24F] ${
+                      mode === 'sandbox'
+                        ? 'bg-[#2B7A9B] text-[#FFFBF2] shadow-sm'
+                        : 'text-[#F5EAD8]/80 hover:text-[#F5EAD8]'
+                    }`}
+                  >
+                    Mode Bebas
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onModeChange('mission')}
+                    aria-pressed={mode === 'mission'}
+                    className={`min-h-[44px] rounded-lg px-3 py-1.5 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC24F] ${
+                      mode === 'mission'
+                        ? 'bg-[#FFC24F] text-[#1F3B60] shadow-sm'
+                        : 'text-[#F5EAD8]/80 hover:text-[#F5EAD8]'
+                    }`}
+                  >
+                    Mode Misi
+                  </button>
+                </div>
 
-            <button
-              type="button"
-              onClick={onOpenObservations}
-              className="tactile-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-1.5 text-xs sm:text-sm font-semibold text-[#1F3B60] shadow-[0_2px_0_0_#152842] hover:bg-white whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC24F]"
-            >
-              <BookOpen className="h-4 w-4 text-[#2B7A9B]" />
-              <span className="hidden sm:inline">Catatan</span>
-              <span className="font-mono tabular-nums text-[#526785]">
-                ({observationCount})
-              </span>
-            </button>
+                <button
+                  type="button"
+                  onClick={onOpenObservations}
+                  className="tactile-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-1.5 text-xs sm:text-sm font-semibold text-[#1F3B60] shadow-[0_2px_0_0_#152842] hover:bg-white whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC24F]"
+                >
+                  <BookOpen className="h-4 w-4 text-[#2B7A9B]" />
+                  <span className="hidden sm:inline">Catatan</span>
+                  <span className="font-mono tabular-nums text-[#526785]">
+                    ({observationCount})
+                  </span>
+                </button>
+              </>
+            )}
 
             <button
               type="button"

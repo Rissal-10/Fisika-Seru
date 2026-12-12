@@ -31,7 +31,10 @@ test('teacher share links parse mission index, mission mode, and guru flag accur
     mode: 'mission',
     missionIndex: 1,
     guruMode: true,
+    ujianCode: null,
   });
+  const parsedExam = parseTeacherLinkParams('?ujian=FS1-ABC123-1.2.3-1.2.3.4.5');
+  assert.equal(parsedExam.ujianCode, 'FS1-ABC123-1.2.3-1.2.3.4.5');
 });
 
 test('getUnlockedStickers unlocks module sticker only when all missions have >= 1 star', () => {

@@ -4,6 +4,8 @@ import {
   Award,
   BookOpen,
   Compass,
+  Lock,
+  QrCode,
   Star,
   Volume2,
   VolumeX,
@@ -25,6 +27,9 @@ interface HomePageProps {
   onOpenObservations: () => void;
   unlockedStickersCount: number;
   onOpenStickers: () => void;
+  onOpenStudentExam: () => void;
+  onOpenTeacherDashboard: () => void;
+  hasActiveStudentExam?: boolean;
   onClickSound: () => void;
 }
 
@@ -57,6 +62,9 @@ export function HomePage({
   onOpenObservations,
   unlockedStickersCount,
   onOpenStickers,
+  onOpenStudentExam,
+  onOpenTeacherDashboard,
+  hasActiveStudentExam = false,
   onClickSound,
 }: HomePageProps) {
   const [filter, setFilter] = useState<FilterOption>('ALL');
@@ -121,12 +129,21 @@ export function HomePage({
               type="button"
               onClick={() => {
                 onClickSound();
-                onOpenObservations();
+                onOpenStudentExam();
               }}
-              className="inline-flex items-center gap-1.5 hover:text-[#FFC24F] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hover:text-[#FFC24F] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <BookOpen className="h-4 w-4 text-[#FFC24F]" />
-              <span>Catatan Data ({observationCount})</span>
+              Ujian QR
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onClickSound();
+                onOpenTeacherDashboard();
+              }}
+              className="hover:text-[#FFC24F] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Dashboard Guru
             </button>
           </nav>
 
@@ -179,6 +196,30 @@ export function HomePage({
               </TactileButton>
 
               <TactileButton
+                variant="indigo"
+                size="lg"
+                onClick={() => {
+                  onClickSound();
+                  onOpenStudentExam();
+                }}
+              >
+                <QrCode className="h-4 w-4 text-[#FFC24F]" />
+                {hasActiveStudentExam ? 'Lanjutkan Ujian' : 'Ujian QR (Siswa)'}
+              </TactileButton>
+
+              <TactileButton
+                variant="neutral"
+                size="lg"
+                onClick={() => {
+                  onClickSound();
+                  onOpenTeacherDashboard();
+                }}
+              >
+                <Lock className="h-4 w-4 text-[#2B7A9B]" />
+                Dashboard Guru
+              </TactileButton>
+
+              <TactileButton
                 variant="neutral"
                 size="lg"
                 onClick={onOpenStickers}
@@ -188,8 +229,6 @@ export function HomePage({
                 Stiker BOTI ({unlockedStickersCount}/10)
               </TactileButton>
 
-              <PWAInstallButton />
-
               <TactileButton
                 variant="neutral"
                 size="lg"
@@ -197,11 +236,12 @@ export function HomePage({
                   onClickSound();
                   onOpenObservations();
                 }}
-                className="md:hidden"
               >
                 <BookOpen className="h-4 w-4 text-[#2B7A9B]" />
                 Catatan ({observationCount})
               </TactileButton>
+
+              <PWAInstallButton />
             </div>
 
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-[#526785] pt-1">

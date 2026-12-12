@@ -18,10 +18,13 @@ export interface ParsedRouteState {
   mode: LabMode | null;
   missionIndex: number | null;
   guruMode: boolean;
+  ujianCode: string | null;
 }
 
 export function parseTeacherLinkParams(search: string): ParsedRouteState {
   const params = new URLSearchParams(search);
+  const ujianCode = params.get('ujian')?.trim() || null;
+
   const rawLab = params.get('lab');
   const lab =
     rawLab && VALID_LAB_IDS.includes(rawLab as ModuleId)
@@ -49,6 +52,7 @@ export function parseTeacherLinkParams(search: string): ParsedRouteState {
     mode,
     missionIndex,
     guruMode,
+    ujianCode,
   };
 }
 

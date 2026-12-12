@@ -1,5 +1,14 @@
 import React from 'react';
-import { ArrowRight, Award, Lightbulb, RotateCcw, Sparkles, Star } from 'lucide-react';
+import {
+  ArrowRight,
+  Award,
+  CheckCircle2,
+  Lightbulb,
+  RotateCcw,
+  Sparkles,
+  Star,
+} from 'lucide-react';
+import { useExamLabContext } from '../../context/ExamContext';
 import { PredictionComparison } from '../../data/predictions';
 import { Modal } from './Modal';
 import { SpeakButton } from './SpeakButton';
@@ -36,6 +45,45 @@ export function MissionModal({
   onOpenResultCard,
   unlockedStickerTitle,
 }: MissionModalProps) {
+  const examCtx = useExamLabContext();
+
+  if (examCtx?.active) {
+    return (
+      <Modal
+        open={open}
+        onClose={examCtx.onFinishChallengeAndReturn}
+        title="Tantangan Ujian Selesai!"
+      >
+        <div className="space-y-4">
+          <div className="flex flex-col items-center rounded-xl bg-[#ECFDF5] border-2 border-[#2E9B6B] px-4 py-5 text-center">
+            <CheckCircle2 className="h-11 w-11 text-[#2E9B6B]" />
+            <p className="mt-2.5 text-sm font-bold text-[#1F3B60]">{missionTitle}</p>
+            <p className="mt-1 text-xs font-medium text-[#1E6B49]">
+              Tantangan ini sudah tercatat selesai dalam lembar ujianmu.
+              {examCtx.attemptsCount > 0 && (
+                <span className="ml-1 font-mono text-[#1F3B60]">
+                  ({examCtx.attemptsCount} percobaan)
+                </span>
+              )}
+            </p>
+          </div>
+
+          <div className="flex justify-end">
+            <TactileButton
+              variant="primary"
+              size="lg"
+              onClick={examCtx.onFinishChallengeAndReturn}
+              className="w-full"
+            >
+              Simpan & Kembali ke Ujian
+              <ArrowRight className="h-4 w-4" />
+            </TactileButton>
+          </div>
+        </div>
+      </Modal>
+    );
+  }
+
   return (
     <Modal open={open} onClose={onClose} title="Misi Selesai!">
       <div className="space-y-4">

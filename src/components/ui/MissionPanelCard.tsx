@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Award, Check, HelpCircle, Share2 } from 'lucide-react';
+import { ArrowLeft, Award, Check, HelpCircle, Share2 } from 'lucide-react';
+import { useExamLabContext } from '../../context/ExamContext';
 import { MODULE_PREDICTIONS, PredictionComparison, PredictionSpec } from '../../data/predictions';
 import { ModuleId } from '../../types/lab';
 import { buildTeacherShareUrl } from '../../utils/teacherMode';
@@ -56,6 +57,7 @@ export function MissionPanelCard({
   onOpenResultCard,
 }: MissionPanelCardProps) {
   const [copiedLink, setCopiedLink] = useState(false);
+  const examCtx = useExamLabContext();
   const active = missions[missionIdx];
   const predictionSpec =
     active.prediction ?? (moduleId ? MODULE_PREDICTIONS[moduleId] : null);
@@ -72,6 +74,48 @@ export function MissionPanelCard({
       // Ignore clipboard failure in headless browsers
     }
   };
+
+  // E-04: Mode ujian — Bantuan BOTI, Tebak Dulu, dan penjelasan jawaban disembunyikan
+  if (examCtx?.active) {
+    return (
+      <div className="space-y-2.5 rounded-xl border-2 border-[#2B7A9B] bg-[#FFFBF2] p-3.5 text-[#1F3B60]">
+        <div className="flex items-center justify-between gap-2 text-xs font-bold text-[#2B7A9B]">
+          <span>
+            Mode Ujian · Tantangan {examCtx.challengeOrder} dari {examCtx.totalChallenges}
+          </span>
+          <span className="font-mono tabular-nums text-[#1F3B60]">
+            {examCtx.attemptsCount} percobaan
+          </span>
+        </div>
+
+        <div>
+          <div className="flex items-start justify-between gap-2">
+            <h2 className="font-display text-sm font-bold text-[#1F3B60]">
+              {active.title}
+            </h2>
+            <SpeakButton text={`${active.title}. ${active.instruction}`} isMuted={isMuted} />
+          </div>
+          <p className="mt-1 text-xs leading-relaxed text-[#526785]">
+            {active.instruction}
+          </p>
+          {feedbackText && (
+            <p className="mt-1.5 rounded-lg bg-[#F5EAD8] px-2.5 py-1.5 text-xs font-medium text-[#1F3B60]">
+              {feedbackText}
+            </p>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={examCtx.onExitWithoutFinish}
+          className="inline-flex w-full min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#E2D3BC] bg-[#F5EAD8] px-3 py-1.5 text-xs font-semibold text-[#1F3B60] hover:bg-white cursor-pointer"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Kembali ke Daftar Soal Ujian</span>
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-2.5 rounded-xl border-2 border-[#E09F2D] bg-[#FFFBF2] p-3.5 text-[#1F3B60]">
