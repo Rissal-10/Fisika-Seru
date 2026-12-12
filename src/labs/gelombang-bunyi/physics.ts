@@ -1,4 +1,5 @@
 import { SimpleMissionItem } from '../../components/ui/MissionPanelCard';
+import { PredictionSpec } from '../../data/predictions';
 
 export type WaveViewMode = 'transversal' | 'longitudinal';
 export type WaveMedium = 'udara' | 'tali';
@@ -31,6 +32,7 @@ export function calculateWaveMetrics(state: WaveState): WaveMetrics {
 export interface WaveMission extends SimpleMissionItem {
   hint: string;
   explanation: string;
+  prediction?: PredictionSpec & { answer: string };
   initialState: WaveState;
   targetFreqHz: number;
   targetAmplitudePx: number;
@@ -66,6 +68,11 @@ export const WAVE_MISSIONS: WaveMission[] = [
     hint: 'Geser slider Amplitudo hingga >= 65 px dan jaga Frekuensi di sekitar 250 Hz.',
     explanation:
       'Amplitudo yang lebih besar membawa energi getaran lebih besar sehingga bunyi lebih nyaring, tanpa mengubah frekuensi nadanya.',
+    prediction: {
+      question: 'Jika amplitudo diperbesar saat frekuensi tetap, bunyi menjadi?',
+      options: ['Lebih Nyaring', 'Tetap', 'Lebih Pelan'],
+      answer: 'Lebih Nyaring',
+    },
     initialState: {
       freqHz: 250,
       amplitudePx: 25,

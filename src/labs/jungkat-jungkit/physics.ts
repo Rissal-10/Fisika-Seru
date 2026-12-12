@@ -1,3 +1,5 @@
+import { PredictionSpec } from '../../data/predictions';
+
 export type GravityId = 'earth' | 'moon';
 
 export interface GravityPreset {
@@ -71,6 +73,7 @@ export interface SeesawMission {
   instruction: string;
   hint: string;
   explanation: string;
+  prediction?: PredictionSpec & { answer: string };
   subLab?: 'seesaw' | 'katrol';
   initialObjects: Array<{
     type: SeesawItemType;

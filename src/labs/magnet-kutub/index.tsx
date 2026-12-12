@@ -160,7 +160,9 @@ export function MagnetKutubLab({
     const item = MAGNET_TEST_ITEMS.find((i) => i.id === itemId);
     if (!item) return;
     markMissionAttempt();
-    setActualPredictionOutcome(item.isMagnetic ? 'Ditarik' : 'Diam (Non-magnetis)');
+    if (item.id === 'koin') {
+      setActualPredictionOutcome('Diam (Non-magnetis)');
+    }
     const isCorrect =
       (bin === 'magnetic' && item.isMagnetic) || (bin === 'non' && !item.isMagnetic);
     if (isCorrect) {
@@ -347,7 +349,7 @@ export function MagnetKutubLab({
               setSubActivity('pilah');
             }}
             aria-pressed={subActivity === 'pilah'}
-            className={`min-h-[36px] rounded-lg px-2 py-1 text-xs font-semibold cursor-pointer disabled:opacity-50 ${
+            className={`min-h-[44px] rounded-lg px-2 py-1 text-xs font-semibold cursor-pointer disabled:opacity-50 ${
               subActivity === 'pilah'
                 ? 'bg-[#1F3B60] text-[#F5EAD8]'
                 : 'text-[#1F3B60] hover:bg-[#F5EAD8]'
@@ -363,7 +365,7 @@ export function MagnetKutubLab({
               setSubActivity('mobil');
             }}
             aria-pressed={subActivity === 'mobil'}
-            className={`min-h-[36px] rounded-lg px-2 py-1 text-xs font-semibold cursor-pointer disabled:opacity-50 ${
+            className={`min-h-[44px] rounded-lg px-2 py-1 text-xs font-semibold cursor-pointer disabled:opacity-50 ${
               subActivity === 'mobil'
                 ? 'bg-[#1F3B60] text-[#F5EAD8]'
                 : 'text-[#1F3B60] hover:bg-[#F5EAD8]'
@@ -391,7 +393,7 @@ export function MagnetKutubLab({
                     setCarPosPct(25);
                   }}
                   aria-pressed={magnetPole === p}
-                  className={`min-h-[36px] rounded-lg border text-xs font-bold cursor-pointer ${
+                  className={`min-h-[44px] rounded-lg border text-xs font-bold cursor-pointer ${
                     magnetPole === p
                       ? p === 'U'
                         ? 'border-[#B83E2D] bg-[#E05A47] text-white'
@@ -418,7 +420,7 @@ export function MagnetKutubLab({
                     setCarPosPct(25);
                   }}
                   aria-pressed={carPole === p}
-                  className={`min-h-[36px] rounded-lg border text-xs font-bold cursor-pointer ${
+                  className={`min-h-[44px] rounded-lg border text-xs font-bold cursor-pointer ${
                     carPole === p
                       ? p === 'U'
                         ? 'border-[#B83E2D] bg-[#E05A47] text-white'
@@ -432,7 +434,7 @@ export function MagnetKutubLab({
             </div>
           </div>
 
-          <label className="flex min-h-[40px] cursor-pointer items-center justify-between rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-1.5 text-xs sm:text-sm font-medium text-[#1F3B60]">
+          <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-1.5 text-xs sm:text-sm font-medium text-[#1F3B60]">
             <span className="flex items-center gap-2">
               <Compass className="h-4 w-4 text-[#2B7A9B]" />
               Garis Medan Magnet
@@ -444,7 +446,7 @@ export function MagnetKutubLab({
                 sound.playClick();
                 setShowFieldLines(e.target.checked);
               }}
-              className="h-4 w-4 accent-[#1F3B60]"
+              className="h-5 w-5 accent-[#1F3B60]"
             />
           </label>
 
@@ -567,7 +569,7 @@ export function MagnetKutubLab({
                     <button
                       type="button"
                       onClick={() => handleSortItem(item.id, 'magnetic')}
-                      className={`min-h-[36px] rounded-lg border px-2 py-1 text-xs font-semibold cursor-pointer ${
+                      className={`min-h-[44px] rounded-lg border px-2 py-1 text-xs font-semibold cursor-pointer ${
                         sorted === 'magnetic'
                           ? 'border-[#2E9B6B] bg-[#2E9B6B] text-white'
                           : 'border-[#E2D3BC] bg-[#F5EAD8] text-[#1F3B60] hover:bg-white'
@@ -578,7 +580,7 @@ export function MagnetKutubLab({
                     <button
                       type="button"
                       onClick={() => handleSortItem(item.id, 'non')}
-                      className={`min-h-[36px] rounded-lg border px-2 py-1 text-xs font-semibold cursor-pointer ${
+                      className={`min-h-[44px] rounded-lg border px-2 py-1 text-xs font-semibold cursor-pointer ${
                         sorted === 'non'
                           ? 'border-[#2B7A9B] bg-[#2B7A9B] text-white'
                           : 'border-[#E2D3BC] bg-[#F5EAD8] text-[#1F3B60] hover:bg-white'
@@ -594,7 +596,7 @@ export function MagnetKutubLab({
         </div>
       </div>
     ) : (
-      <div className="relative flex-1 flex flex-col">
+      <div className="relative flex-1 flex flex-col lg:min-h-0">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2D3BC] bg-[#F5EAD8]/80 px-4 py-2 text-xs sm:text-sm">
           <span className="font-medium text-[#1F3B60]">{carFeedback}</span>
           <span className="font-mono text-xs tabular-nums text-[#526785]">
@@ -602,7 +604,7 @@ export function MagnetKutubLab({
           </span>
         </div>
 
-        <div className="relative flex-1 min-h-[240px] sm:min-h-[340px] bg-gradient-to-b from-[#FFFBF2] to-[#F5EAD8]/70 px-3 py-2 flex items-center justify-center">
+        <div className="relative flex-1 min-h-[240px] lg:min-h-0 bg-gradient-to-b from-[#FFFBF2] to-[#F5EAD8]/70 px-3 py-2 flex items-center justify-center">
           <svg
             viewBox="0 0 680 340"
             className="w-full h-full max-h-[520px]"

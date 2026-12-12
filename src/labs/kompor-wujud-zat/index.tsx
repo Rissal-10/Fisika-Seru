@@ -16,6 +16,7 @@ import { TactileButton } from '../../components/ui/TactileButton';
 import { comparePrediction, PredictionComparison } from '../../data/predictions';
 import { BOTI_STICKERS } from '../../data/stickers';
 import { LabMode, ModuleId, ObservationRecord, SharedLabRoutingProps } from '../../types/lab';
+import { useIsCompactViewport } from '../../utils/useIsCompactViewport';
 import {
   BurnerPower,
   getMatterPhase,
@@ -97,15 +98,23 @@ export function KomporWujudZatLab({
 
   const missionWonRef = useRef(false);
   const attemptRecordedRef = useRef(false);
+  const isCompact = useIsCompactViewport();
   const activeMission = HEATING_MISSIONS[missionIdx];
   const phase = useMemo(() => getMatterPhase(heating), [heating]);
 
   const actualPredictionOutcome = useMemo(() => {
-    if (heating.meltProgress > 0 || heating.boilProgress > 0 || wonStars !== null) {
+    if (activeMission.id === 'kw-m2') {
+      return heating.tempC >= 12 || wonStars !== null ? 'Naik Terus' : null;
+    }
+    if (
+      (heating.meltProgress > 0 && heating.meltProgress < 1) ||
+      heating.boilProgress > 0 ||
+      wonStars !== null
+    ) {
       return 'Berhenti Sebentar (0 °C / 100 °C)';
     }
     return null;
-  }, [heating.boilProgress, heating.meltProgress, wonStars]);
+  }, [activeMission.id, heating.boilProgress, heating.meltProgress, heating.tempC, wonStars]);
 
   const predictionComparison: PredictionComparison | null = useMemo(
     () => comparePrediction(selectedGuess, actualPredictionOutcome),
@@ -222,18 +231,20 @@ export function KomporWujudZatLab({
     setTimeout(() => setSavedToast(false), 1800);
   };
 
-  // Graph SVG points (width ~260, height ~170)
+  // Graph SVG points
+  const chartPlotWidth = isCompact ? 300 : 225;
+  const chartBoxW = isCompact ? 360 : 275;
   const graphPolyline = useMemo(() => {
     const maxT = Math.max(20, history[history.length - 1]?.t ?? 20);
     const minT = Math.max(0, maxT - 35);
     return history
       .map((pt) => {
-        const x = 35 + ((pt.t - minT) / Math.max(1, maxT - minT)) * 225;
-        const y = 175 - ((pt.temp + 20) / 140) * 145;
+        const x = 42 + ((pt.t - minT) / Math.max(1, maxT - minT)) * chartPlotWidth;
+        const y = 175 - ((pt.temp + 20) / 140) * 140;
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       })
       .join(' ');
-  }, [history]);
+  }, [chartPlotWidth, history]);
 
   // Molecule positions reacting to temperature
   const molecules = useMemo(() => {
@@ -314,7 +325,7 @@ export function KomporWujudZatLab({
                 setBurnerPower(b.power);
               }}
               aria-pressed={burnerPower === b.power}
-              className={`min-h-[40px] rounded-xl border px-3 py-1.5 text-xs font-bold cursor-pointer ${
+              className={`min-h-[44px] rounded-xl border px-3 py-1.5 text-xs font-bold cursor-pointer ${
                 burnerPower === b.power
                   ? b.power === 0
                     ? 'border-[#152842] bg-[#1F3B60] text-[#F5EAD8]'
@@ -329,7 +340,7 @@ export function KomporWujudZatLab({
       </div>
 
       {/* Molecule Lens Toggle */}
-      <label className="flex min-h-[40px] cursor-pointer items-center justify-between rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-1.5 text-xs font-semibold text-[#1F3B60]">
+      <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-1.5 text-xs font-semibold text-[#1F3B60]">
         <span className="flex items-center gap-1.5">
           <Search className="h-4 w-4 text-[#2B7A9B]" />
           Kaca Pembesar Molekul
@@ -338,7 +349,7 @@ export function KomporWujudZatLab({
           type="checkbox"
           checked={showMolecules}
           onChange={(e) => setShowMolecules(e.target.checked)}
-          className="h-4 w-4 accent-[#1F3B60]"
+          className="h-5 w-5 accent-[#1F3B60]"
         />
       </label>
 
@@ -378,7 +389,7 @@ export function KomporWujudZatLab({
   );
 
   const canvasArea = (
-    <div className="relative flex-1 flex flex-col">
+    <div className="relative flex-1 flex flex-col lg:min-h-0">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2D3BC] bg-[#F5EAD8]/80 px-4 py-2 text-xs sm:text-sm">
         <span className="inline-flex items-center gap-1.5 font-medium text-[#1F3B60]">
           <Thermometer className="h-4 w-4 text-[#E05A47]" />
@@ -389,127 +400,159 @@ export function KomporWujudZatLab({
         </span>
       </div>
 
-      <div className="relative flex-1 min-h-[240px] sm:min-h-[340px] bg-gradient-to-b from-[#FFFBF2] to-[#F5EAD8]/70 px-3 py-2 flex items-center justify-center">
+      <div className="relative flex-1 min-h-[320px] lg:min-h-0 bg-gradient-to-b from-[#FFFBF2] to-[#F5EAD8]/70 px-2 sm:px-3 py-2 flex items-center justify-center">
         <svg
-          viewBox="0 0 680 350"
+          viewBox={isCompact ? '0 0 400 540' : '0 0 680 350'}
           className="w-full h-full max-h-[540px]"
           aria-label="Kompor virtual dan grafik suhu terhadap waktu"
         >
-          {/* Table */}
-          <rect x="24" y="305" width="632" height="32" rx="10" fill="#E2D3BC" stroke="#D5C2A3" strokeWidth="1.5" />
+          {/* Upper lab apparatus (shifted slightly left on mobile so thermometer + magnifier fit cleanly inside 400px) */}
+          <g transform={isCompact ? 'translate(-45, 0)' : 'translate(0, 0)'}>
+            {/* Table */}
+            <rect
+              x={isCompact ? 62 : 24}
+              y="290"
+              width={isCompact ? 366 : 632}
+              height="28"
+              rx="10"
+              fill="#E2D3BC"
+              stroke="#D5C2A3"
+              strokeWidth="1.5"
+            />
 
-          {/* Bunsen Burner */}
-          <rect x="135" y="255" width="76" height="50" rx="8" fill="#526785" stroke="#1F3B60" strokeWidth="2.5" />
-          <rect x="163" y="228" width="20" height="28" fill="#1F3B60" />
+            {/* Bunsen Burner */}
+            <rect x="135" y="242" width="76" height="48" rx="8" fill="#526785" stroke="#1F3B60" strokeWidth="2.5" />
+            <rect x="163" y="216" width="20" height="28" fill="#1F3B60" />
 
-          {/* Dynamic Flame */}
-          {burnerPower > 0 && (
-            <g>
-              <path
-                d={`M173 ${226 - burnerPower * 16} C 154 ${214}, 154 228, 173 228 C 192 228, 192 214, 173 ${226 - burnerPower * 16} Z`}
+            {/* Dynamic Flame */}
+            {burnerPower > 0 && (
+              <g>
+                <path
+                  d={`M173 ${214 - burnerPower * 16} C 154 ${202}, 154 216, 173 216 C 192 216, 192 202, 173 ${214 - burnerPower * 16} Z`}
+                  fill="#E05A47"
+                />
+                <path
+                  d={`M173 ${214 - burnerPower * 10} C 162 ${206}, 162 215, 173 215 C 184 215, 184 206, 173 ${214 - burnerPower * 10} Z`}
+                  fill="#FFC24F"
+                />
+              </g>
+            )}
+
+            {/* Stand Tripod */}
+            <line x1="115" y1="194" x2="230" y2="194" stroke="#1F3B60" strokeWidth="5" />
+            <line x1="120" y1="194" x2="105" y2="290" stroke="#1F3B60" strokeWidth="4" />
+            <line x1="225" y1="194" x2="240" y2="290" stroke="#1F3B60" strokeWidth="4" />
+
+            {/* Beaker */}
+            <rect x="122" y="66" width="102" height="126" rx="8" fill="#FFFFFF" fillOpacity="0.65" stroke="#1F3B60" strokeWidth="3.5" />
+
+            {/* Liquid fill */}
+            {(heating.meltProgress > 0 || heating.tempC >= 0) && (
+              <rect
+                x="125"
+                y={102 + heating.boilProgress * 55}
+                width="96"
+                height={Math.max(8, 86 - heating.boilProgress * 55)}
+                rx="4"
+                fill="#2B7A9B"
+                fillOpacity="0.45"
+              />
+            )}
+
+            {/* Ice blocks */}
+            {heating.meltProgress < 1 && (
+              <g opacity={1 - heating.meltProgress * 0.85}>
+                <rect x="136" y="128" width="32" height="32" rx="5" fill="#E0F2FE" stroke="#2B7A9B" strokeWidth="2.5" />
+                <rect x="174" y="134" width="28" height="28" rx="5" fill="#E0F2FE" stroke="#2B7A9B" strokeWidth="2.5" />
+              </g>
+            )}
+
+            {/* Boiling Bubbles & Steam */}
+            {heating.tempC >= 100 && (
+              <g>
+                <circle cx="152" cy="135" r="5" fill="#FFFBF2" opacity="0.85" />
+                <circle cx="182" cy="120" r="6" fill="#FFFBF2" opacity="0.85" />
+                <circle cx="168" cy="152" r="4" fill="#FFFBF2" opacity="0.85" />
+                <path d="M150 55 Q142 35 156 18" fill="none" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" />
+                <path d="M185 58 Q195 38 180 16" fill="none" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" />
+              </g>
+            )}
+
+            {/* Thermometer */}
+            <g transform="translate(256, 50)">
+              <rect x="0" y="0" width="20" height="175" rx="10" fill="#FFFBF2" stroke="#1F3B60" strokeWidth="2.5" />
+              <circle cx="10" cy="182" r="15" fill="#E05A47" stroke="#1F3B60" strokeWidth="2.5" />
+              <rect
+                x="6"
+                y={172 - thermFillH}
+                width="8"
+                height={thermFillH}
+                rx="3"
                 fill="#E05A47"
               />
-              <path
-                d={`M173 ${226 - burnerPower * 10} C 162 ${218}, 162 227, 173 227 C 184 227, 184 218, 173 ${226 - burnerPower * 10} Z`}
-                fill="#FFC24F"
-              />
+              <text x="10" y="216" textAnchor="middle" fill="#1F3B60" fontSize={isCompact ? 14 : 11} fontWeight="bold">
+                {heating.tempC.toFixed(0)}°C
+              </text>
             </g>
-          )}
 
-          {/* Stand Tripod */}
-          <line x1="115" y1="205" x2="230" y2="205" stroke="#1F3B60" strokeWidth="5" />
-          <line x1="120" y1="205" x2="105" y2="305" stroke="#1F3B60" strokeWidth="4" />
-          <line x1="225" y1="205" x2="240" y2="305" stroke="#1F3B60" strokeWidth="4" />
-
-          {/* Beaker */}
-          <rect x="122" y="76" width="102" height="126" rx="8" fill="#FFFFFF" fillOpacity="0.65" stroke="#1F3B60" strokeWidth="3.5" />
-
-          {/* Liquid fill (grows as ice melts, shrinks slightly as it boils) */}
-          {(heating.meltProgress > 0 || heating.tempC >= 0) && (
-            <rect
-              x="125"
-              y={112 + heating.boilProgress * 55}
-              width="96"
-              height={Math.max(8, 86 - heating.boilProgress * 55)}
-              rx="4"
-              fill="#2B7A9B"
-              fillOpacity="0.45"
-            />
-          )}
-
-          {/* Ice blocks shrinking with meltProgress */}
-          {heating.meltProgress < 1 && (
-            <g opacity={1 - heating.meltProgress * 0.85}>
-              <rect x="136" y="138" width="32" height="32" rx="5" fill="#E0F2FE" stroke="#2B7A9B" strokeWidth="2.5" />
-              <rect x="174" y="144" width="28" height="28" rx="5" fill="#E0F2FE" stroke="#2B7A9B" strokeWidth="2.5" />
-            </g>
-          )}
-
-          {/* Boiling Bubbles & Steam */}
-          {heating.tempC >= 100 && (
-            <g>
-              <circle cx="152" cy="145" r="5" fill="#FFFBF2" opacity="0.85" />
-              <circle cx="182" cy="130" r="6" fill="#FFFBF2" opacity="0.85" />
-              <circle cx="168" cy="162" r="4" fill="#FFFBF2" opacity="0.85" />
-              <path d="M150 65 Q142 45 156 28" fill="none" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" />
-              <path d="M185 68 Q195 48 180 26" fill="none" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" />
-            </g>
-          )}
-
-          {/* Thermometer */}
-          <g transform="translate(256, 60)">
-            <rect x="0" y="0" width="20" height="175" rx="10" fill="#FFFBF2" stroke="#1F3B60" strokeWidth="2.5" />
-            <circle cx="10" cy="182" r="15" fill="#E05A47" stroke="#1F3B60" strokeWidth="2.5" />
-            <rect
-              x="6"
-              y={172 - thermFillH}
-              width="8"
-              height={thermFillH}
-              rx="3"
-              fill="#E05A47"
-            />
-            <text x="10" y="214" textAnchor="middle" fill="#1F3B60" fontSize="11" fontWeight="bold">
-              {heating.tempC.toFixed(0)}°C
-            </text>
+            {/* Molecule Magnifier */}
+            {showMolecules && (
+              <g transform={isCompact ? 'translate(296, 48)' : 'translate(298, 28)'}>
+                <rect x="0" y="0" width="134" height="110" rx="14" fill="#152842" stroke="#2B7A9B" strokeWidth="2.5" />
+                <text x="67" y="19" textAnchor="middle" fill="#FFC24F" fontSize={isCompact ? 11.5 : 10} fontWeight="bold">
+                  Molekul Zat
+                </text>
+                {molecules.map((m, i) => (
+                  <circle key={i} cx={m.x} cy={m.y} r="5.5" fill="#F5EAD8" stroke="#2B7A9B" strokeWidth="1.5" />
+                ))}
+              </g>
+            )}
           </g>
 
-          {/* Molecule Magnifier */}
-          {showMolecules && (
-            <g transform="translate(298, 28)">
-              <rect x="0" y="0" width="130" height="106" rx="14" fill="#152842" stroke="#2B7A9B" strokeWidth="2.5" />
-              <text x="65" y="18" textAnchor="middle" fill="#FFC24F" fontSize="10" fontWeight="bold">
-                Kaca Pembesar Molekul
-              </text>
-              {molecules.map((m, i) => (
-                <circle key={i} cx={m.x} cy={m.y} r="5.5" fill="#F5EAD8" stroke="#2B7A9B" strokeWidth="1.5" />
-              ))}
-            </g>
-          )}
-
           {/* Real-time Temperature vs Time Chart */}
-          <g transform="translate(382, 148)">
-            <rect x="0" y="0" width="275" height="190" rx="12" fill="#FFFBF2" stroke="#E2D3BC" strokeWidth="2" />
-            <text x="138" y="20" textAnchor="middle" fill="#1F3B60" fontSize="11" fontWeight="bold">
+          <g transform={isCompact ? 'translate(20, 334)' : 'translate(382, 148)'}>
+            <rect x="0" y="0" width={chartBoxW} height="190" rx="12" fill="#FFFBF2" stroke="#E2D3BC" strokeWidth="2" />
+            <text x={chartBoxW / 2} y="22" textAnchor="middle" fill="#1F3B60" fontSize={isCompact ? 13.5 : 11} fontWeight="bold">
               Grafik Suhu (°C) vs Waktu (s)
             </text>
 
             {/* Reference lines at 100°C and 0°C */}
-            <line x1="35" y1={175 - (120 / 140) * 145} x2="260" y2={175 - (120 / 140) * 145} stroke="#E05A47" strokeDasharray="4 4" strokeWidth="1" />
-            <text x="8" y={179 - (120 / 140) * 145} fill="#E05A47" fontSize="9" fontFamily="monospace">100</text>
+            <line
+              x1="42"
+              y1={175 - (120 / 140) * 140}
+              x2={chartBoxW - 14}
+              y2={175 - (120 / 140) * 140}
+              stroke="#E05A47"
+              strokeDasharray="4 4"
+              strokeWidth="1"
+            />
+            <text x="10" y={179 - (120 / 140) * 140} fill="#E05A47" fontSize={isCompact ? 12 : 9} fontFamily="monospace" fontWeight="bold">
+              100
+            </text>
 
-            <line x1="35" y1={175 - (20 / 140) * 145} x2="260" y2={175 - (20 / 140) * 145} stroke="#2B7A9B" strokeDasharray="4 4" strokeWidth="1" />
-            <text x="18" y={179 - (20 / 140) * 145} fill="#2B7A9B" fontSize="9" fontFamily="monospace">0</text>
+            <line
+              x1="42"
+              y1={175 - (20 / 140) * 140}
+              x2={chartBoxW - 14}
+              y2={175 - (20 / 140) * 140}
+              stroke="#2B7A9B"
+              strokeDasharray="4 4"
+              strokeWidth="1"
+            />
+            <text x="22" y={179 - (20 / 140) * 140} fill="#2B7A9B" fontSize={isCompact ? 12 : 9} fontFamily="monospace" fontWeight="bold">
+              0
+            </text>
 
             {/* Axes */}
-            <line x1="35" y1="30" x2="35" y2="175" stroke="#1F3B60" strokeWidth="2" />
-            <line x1="35" y1="175" x2="260" y2="175" stroke="#1F3B60" strokeWidth="2" />
+            <line x1="42" y1="30" x2="42" y2="175" stroke="#1F3B60" strokeWidth="2" />
+            <line x1="42" y1="175" x2={chartBoxW - 14} y2="175" stroke="#1F3B60" strokeWidth="2" />
 
             {/* Curve */}
             <polyline
               points={graphPolyline}
               fill="none"
               stroke="#E05A47"
-              strokeWidth="3"
+              strokeWidth="3.5"
               strokeLinecap="round"
               strokeLinejoin="round"
             />

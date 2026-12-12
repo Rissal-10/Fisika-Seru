@@ -117,13 +117,18 @@ export function JungkatJungkitLab({
     [pulleyCount, gravity],
   );
   const actualPredictionOutcome = useMemo(() => {
-    if (movesCount === 0 && bucketLiftPct === 0) return null;
-    if (subLab === 'katrol') return 'Seimbang (0°)';
+    if (subLab === 'katrol') {
+      if (pulleyCount >= 2 && (pulleyMoves > 0 || bucketLiftPct > 0 || wonStars !== null)) {
+        return activeMission.prediction?.answer ?? 'Makin Ringan';
+      }
+      return null;
+    }
+    if (movesCount === 0) return null;
     if (torqueSummary.isBalanced) return 'Seimbang (0°)';
     return torqueSummary.leftTorqueNm > torqueSummary.rightTorqueNm
       ? 'Miring ke Kiri'
       : 'Miring ke Kanan';
-  }, [bucketLiftPct, movesCount, subLab, torqueSummary]);
+  }, [activeMission.prediction?.answer, bucketLiftPct, movesCount, pulleyCount, pulleyMoves, subLab, torqueSummary, wonStars]);
 
   const predictionComparison: PredictionComparison | null = useMemo(
     () => comparePrediction(selectedGuess, actualPredictionOutcome),
@@ -392,9 +397,16 @@ export function JungkatJungkitLab({
     engineRef.current = engine;
     const handleResize = () => engine.resize();
     window.addEventListener('resize', handleResize);
+    const parentEl = canvas.parentElement;
+    const ro =
+      typeof ResizeObserver !== 'undefined' && parentEl
+        ? new ResizeObserver(() => engine.resize())
+        : null;
+    if (ro && parentEl) ro.observe(parentEl);
 
     return () => {
       window.removeEventListener('resize', handleResize);
+      ro?.disconnect();
       engine.destroy();
       engineRef.current = null;
     };
@@ -549,7 +561,7 @@ export function JungkatJungkitLab({
               setSubLab('seesaw');
             }}
             aria-pressed={subLab === 'seesaw'}
-            className={`min-h-[36px] rounded-lg px-2 py-1 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
+            className={`min-h-[44px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
               subLab === 'seesaw'
                 ? 'bg-[#1F3B60] text-[#F5EAD8]'
                 : 'text-[#1F3B60] hover:bg-[#F5EAD8]'
@@ -565,7 +577,7 @@ export function JungkatJungkitLab({
               setSubLab('katrol');
             }}
             aria-pressed={subLab === 'katrol'}
-            className={`min-h-[36px] rounded-lg px-2 py-1 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
+            className={`min-h-[44px] rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
               subLab === 'katrol'
                 ? 'bg-[#1F3B60] text-[#F5EAD8]'
                 : 'text-[#1F3B60] hover:bg-[#F5EAD8]'
@@ -583,7 +595,7 @@ export function JungkatJungkitLab({
             <h2 className="font-display text-sm font-bold text-[#1F3B60]">
               Alat Bantu Ukur
             </h2>
-            <label className="flex min-h-[42px] cursor-pointer items-center justify-between rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-2 text-sm font-medium text-[#1F3B60] hover:bg-white">
+            <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-2 text-sm font-medium text-[#1F3B60] hover:bg-white">
               <span className="flex items-center gap-2">
                 <Ruler className="h-4 w-4 text-[#2B7A9B]" />
                 Tampilkan Meteran
@@ -598,7 +610,7 @@ export function JungkatJungkitLab({
                 className="h-4 w-4 accent-[#1F3B60]"
               />
             </label>
-            <label className="flex min-h-[42px] cursor-pointer items-center justify-between rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-2 text-sm font-medium text-[#1F3B60] hover:bg-white">
+            <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-2 text-sm font-medium text-[#1F3B60] hover:bg-white">
               <span className="flex items-center gap-2">
                 <Scale className="h-4 w-4 text-[#E05A47]" />
                 Tampilkan Gaya (N)
@@ -630,7 +642,7 @@ export function JungkatJungkitLab({
                     setGravityId(gid);
                   }}
                   aria-pressed={gravityId === gid}
-                  className={`min-h-[42px] rounded-xl border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`min-h-[44px] rounded-xl border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
                     gravityId === gid
                       ? 'border-[#152842] bg-[#1F3B60] text-[#F5EAD8] shadow-[0_2px_0_0_#152842]'
                       : 'border-[#E2D3BC] bg-[#FFFBF2] text-[#1F3B60] hover:bg-white'
@@ -672,7 +684,7 @@ export function JungkatJungkitLab({
                   setSpeed(1);
                 }}
                 aria-pressed={speed === 1}
-                className={`min-h-[38px] rounded-xl border px-2 py-1.5 text-xs font-semibold cursor-pointer ${
+                className={`min-h-[44px] rounded-xl border px-2 py-1.5 text-xs font-semibold cursor-pointer ${
                   speed === 1
                     ? 'border-[#E09F2D] bg-[#FFC24F] text-[#1F3B60] shadow-[0_2px_0_0_#E09F2D]'
                     : 'border-[#E2D3BC] bg-[#FFFBF2] text-[#1F3B60] hover:bg-white'
@@ -687,7 +699,7 @@ export function JungkatJungkitLab({
                   setSpeed(0.4);
                 }}
                 aria-pressed={speed === 0.4}
-                className={`min-h-[38px] rounded-xl border px-2 py-1.5 text-xs font-semibold cursor-pointer ${
+                className={`min-h-[44px] rounded-xl border px-2 py-1.5 text-xs font-semibold cursor-pointer ${
                   speed === 0.4
                     ? 'border-[#E09F2D] bg-[#FFC24F] text-[#1F3B60] shadow-[0_2px_0_0_#E09F2D]'
                     : 'border-[#E2D3BC] bg-[#FFFBF2] text-[#1F3B60] hover:bg-white'
@@ -744,7 +756,7 @@ export function JungkatJungkitLab({
                     setPulleyMoves((m) => m + 1);
                   }}
                   aria-pressed={pulleyCount === cnt}
-                  className={`min-h-[40px] rounded-xl border px-2 py-1.5 text-xs font-bold cursor-pointer ${
+                  className={`min-h-[44px] rounded-xl border px-2 py-1.5 text-xs font-bold cursor-pointer ${
                     pulleyCount === cnt
                       ? 'border-[#E09F2D] bg-[#FFC24F] text-[#1F3B60] shadow-[0_2px_0_0_#E09F2D]'
                       : 'border-[#E2D3BC] bg-[#FFFBF2] text-[#1F3B60] hover:bg-white'
@@ -908,7 +920,7 @@ export function JungkatJungkitLab({
       </div>
     ) : (
     <div
-      className="relative flex-1 flex flex-col"
+      className="relative flex-1 min-h-0 flex flex-col"
       onDragOver={handleCanvasDragOver}
       onDrop={handleCanvasDrop}
     >
@@ -931,7 +943,7 @@ export function JungkatJungkitLab({
       </div>
 
       {/* Main Physics Canvas */}
-      <div className="relative flex-1 min-h-[340px]">
+      <div className="relative flex-1 min-h-[260px] lg:min-h-0">
         <canvas
           ref={canvasRef}
           data-testid="seesaw-canvas"
@@ -941,7 +953,7 @@ export function JungkatJungkitLab({
 
         {/* Quick accessible slot bar when an item from rack is selected */}
         {selectedRackItem && (
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-wrap items-center gap-1.5 rounded-xl border-2 border-[#1F3B60] bg-[#FFFBF2]/95 px-3 py-2 shadow-md">
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex flex-wrap items-center justify-center gap-1.5 rounded-xl border-2 border-[#1F3B60] bg-[#FFFBF2]/95 px-3 py-2 shadow-md max-w-[95%]">
             <span className="text-xs font-semibold text-[#1F3B60] mr-1">
               Taruh {SEESAW_ITEMS[selectedRackItem].label} di:
             </span>
@@ -950,7 +962,7 @@ export function JungkatJungkitLab({
                 key={slot}
                 type="button"
                 onClick={() => placeItemAtSlot(selectedRackItem, slot)}
-                className="min-h-[34px] min-w-[36px] rounded-lg border border-[#E2D3BC] bg-white px-2 text-xs font-mono font-semibold text-[#1F3B60] hover:border-[#1F3B60] hover:bg-[#F5EAD8] cursor-pointer"
+                className="min-h-[44px] min-w-[44px] rounded-lg border border-[#E2D3BC] bg-white px-2.5 text-xs font-mono font-semibold text-[#1F3B60] hover:border-[#1F3B60] hover:bg-[#F5EAD8] cursor-pointer"
               >
                 {slot > 0 ? `+${slot}m` : `${slot}m`}
               </button>

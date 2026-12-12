@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import logoImg from '../../assets/images/fisikaseru_logo_1797066479815.webp';
 
 interface BrandLogoProps {
   size?: number;
@@ -46,7 +47,7 @@ export function BrandLogo({ size = 38, className = '' }: BrandLogoProps) {
         </svg>
       ) : (
         <img
-          src="/src/assets/images/fisikaseru_logo_1797066479815.jpg"
+          src={logoImg}
           alt="Logo FisikaSeru"
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}

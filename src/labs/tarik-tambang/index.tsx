@@ -339,32 +339,32 @@ export function TarikTambangLab({
           </span>
           <span className="font-mono text-xs font-bold text-[#1F3B60]">{evaluation.leftForceN} N</span>
         </div>
-        <div className="grid grid-cols-3 gap-1">
+        <div className="grid grid-cols-3 gap-1.5">
           {FORCE_OPTIONS.map((f) => (
             <button
               key={`l-${f}`}
               type="button"
               disabled={leftLocked || leftForces.length >= 4}
               onClick={() => addPuller('left', f)}
-              className="inline-flex min-h-[34px] items-center justify-center gap-0.5 rounded-lg border border-[#E05A47]/40 bg-[#E05A47]/10 px-1.5 text-[11px] font-bold text-[#B83E2D] hover:bg-[#E05A47]/20 disabled:opacity-45 cursor-pointer"
+              className="inline-flex min-h-[44px] items-center justify-center gap-0.5 rounded-lg border border-[#E05A47]/40 bg-[#E05A47]/10 px-1.5 text-xs font-bold text-[#B83E2D] hover:bg-[#E05A47]/20 disabled:opacity-45 cursor-pointer"
             >
-              <Plus className="h-3 w-3" />
+              <Plus className="h-3.5 w-3.5" />
               {f}N
             </button>
           ))}
         </div>
         {leftForces.length > 0 && (
-          <div className="flex flex-wrap gap-1 pt-1">
+          <div className="flex flex-wrap gap-1.5 pt-1">
             {leftForces.map((f, idx) => (
               <button
                 key={`lm-${idx}`}
                 type="button"
                 disabled={leftLocked}
                 onClick={() => removePuller('left', idx)}
-                className="inline-flex items-center gap-1 rounded-md bg-[#E05A47] px-2 py-0.5 text-[10px] font-bold text-[#FFFBF2] disabled:opacity-75 cursor-pointer"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-md bg-[#E05A47] px-2.5 py-1 text-xs font-bold text-[#FFFBF2] disabled:opacity-75 cursor-pointer"
                 title={leftLocked ? 'Terkunci untuk misi' : 'Klik untuk lepas'}
               >
-                {f} N {!leftLocked && <Trash2 className="h-2.5 w-2.5" />}
+                {f} N {!leftLocked && <Trash2 className="h-3 w-3" />}
               </button>
             ))}
           </div>
@@ -379,44 +379,44 @@ export function TarikTambangLab({
           </span>
           <span className="font-mono text-xs font-bold text-[#1F3B60]">{evaluation.rightForceN} N</span>
         </div>
-        <div className="grid grid-cols-3 gap-1">
+        <div className="grid grid-cols-3 gap-1.5">
           {FORCE_OPTIONS.map((f) => (
             <button
               key={`r-${f}`}
               type="button"
               disabled={rightForces.length >= 4}
               onClick={() => addPuller('right', f)}
-              className="inline-flex min-h-[34px] items-center justify-center gap-0.5 rounded-lg border border-[#2B7A9B]/40 bg-[#2B7A9B]/10 px-1.5 text-[11px] font-bold text-[#1F3B60] hover:bg-[#2B7A9B]/20 disabled:opacity-45 cursor-pointer"
+              className="inline-flex min-h-[44px] items-center justify-center gap-0.5 rounded-lg border border-[#2B7A9B]/40 bg-[#2B7A9B]/10 px-1.5 text-xs font-bold text-[#1F3B60] hover:bg-[#2B7A9B]/20 disabled:opacity-45 cursor-pointer"
             >
-              <Plus className="h-3 w-3" />
+              <Plus className="h-3.5 w-3.5" />
               {f}N
             </button>
           ))}
         </div>
         {rightForces.length > 0 && (
-          <div className="flex flex-wrap gap-1 pt-1">
+          <div className="flex flex-wrap gap-1.5 pt-1">
             {rightForces.map((f, idx) => (
               <button
                 key={`rm-${idx}`}
                 type="button"
                 onClick={() => removePuller('right', idx)}
-                className="inline-flex items-center gap-1 rounded-md bg-[#2B7A9B] px-2 py-0.5 text-[10px] font-bold text-[#FFFBF2] cursor-pointer"
+                className="inline-flex min-h-[36px] items-center gap-1 rounded-md bg-[#2B7A9B] px-2.5 py-1 text-xs font-bold text-[#FFFBF2] cursor-pointer"
                 title="Klik untuk lepas"
               >
-                {f} N <Trash2 className="h-2.5 w-2.5" />
+                {f} N <Trash2 className="h-3 w-3" />
               </button>
             ))}
           </div>
         )}
       </div>
 
-      <label className="flex min-h-[38px] cursor-pointer items-center justify-between rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-1.5 text-xs font-semibold text-[#1F3B60]">
+      <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-1.5 text-xs font-semibold text-[#1F3B60]">
         <span>Tampilkan Panah Vektor</span>
         <input
           type="checkbox"
           checked={showVectors}
           onChange={(e) => setShowVectors(e.target.checked)}
-          className="h-4 w-4 accent-[#1F3B60]"
+          className="h-5 w-5 accent-[#1F3B60]"
         />
       </label>
 
@@ -449,7 +449,7 @@ export function TarikTambangLab({
   const cartCenterX = 340 + cartPosM * 44;
 
   const canvasArea = (
-    <div className="relative flex-1 flex flex-col">
+    <div className="relative flex-1 flex flex-col lg:min-h-0">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2D3BC] bg-[#F5EAD8]/80 px-4 py-2 text-xs sm:text-sm">
         <span className="font-medium text-[#1F3B60]">{statusMessage}</span>
         <div className="flex items-center gap-3 font-mono text-xs tabular-nums text-[#1F3B60]">
@@ -461,10 +461,10 @@ export function TarikTambangLab({
         </div>
       </div>
 
-      <div className="relative flex-1 min-h-[240px] sm:min-h-[340px] bg-gradient-to-b from-[#FFFBF2] to-[#F5EAD8]/70 px-3 pb-3 pt-1 flex flex-col justify-between gap-2">
+      <div className="relative flex-1 min-h-[240px] lg:min-h-0 bg-gradient-to-b from-[#FFFBF2] to-[#F5EAD8]/70 px-3 pb-3 pt-1 flex flex-col justify-between gap-2">
         <svg
           viewBox="0 0 680 320"
-          className="w-full flex-1 min-h-[220px] max-h-[480px]"
+          className="w-full flex-1 min-h-[200px] lg:min-h-0 max-h-[480px]"
           aria-label="Arena Tarik Tambang Gaya"
         >
           {/* Field Ground Platform */}
@@ -601,17 +601,17 @@ export function TarikTambangLab({
         {/* Newton Formula Telemetry Strip */}
         <div className="grid grid-cols-3 gap-3 rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-4 py-2 text-center">
           <div>
-            <span className="block text-[11px] font-medium text-[#526785]">Resultan Gaya (ΣF)</span>
+            <span className="block text-xs font-medium text-[#526785]">Resultan Gaya (ΣF)</span>
             <span className="font-mono text-sm font-bold text-[#1F3B60]">
               {evaluation.netForceN > 0 ? `+${evaluation.netForceN}` : evaluation.netForceN} N
             </span>
           </div>
           <div>
-            <span className="block text-[11px] font-medium text-[#526785]">Massa Gerobak (m)</span>
+            <span className="block text-xs font-medium text-[#526785]">Massa Gerobak (m)</span>
             <span className="font-mono text-sm font-bold text-[#1F3B60]">{CART_MASS_KG} kg</span>
           </div>
           <div>
-            <span className="block text-[11px] font-medium text-[#526785]">Percepatan (a = ΣF/m)</span>
+            <span className="block text-xs font-medium text-[#526785]">Percepatan (a = ΣF/m)</span>
             <span className="font-mono text-sm font-bold text-[#2B7A9B]">
               {Math.abs(evaluation.accelerationMps2).toFixed(2)} m/s²{' '}
               {evaluation.direction === 'balanced'

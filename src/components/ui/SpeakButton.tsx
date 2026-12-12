@@ -26,7 +26,7 @@ export function SpeakButton({ text, isMuted, label = 'Bacakan' }: SpeakButtonPro
         }
       }}
       title={isMuted ? 'Suara sedang dimatikan' : 'Bacakan teks dalam bahasa Indonesia'}
-      className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-[#2B7A9B]/40 bg-[#F5EAD8] px-2.5 py-1 text-xs font-semibold text-[#1F3B60] hover:bg-white disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap shrink-0"
+      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#2B7A9B]/40 bg-[#F5EAD8] px-3 py-1.5 text-xs font-semibold text-[#1F3B60] hover:bg-white disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap shrink-0"
     >
       {isSpeaking ? (
         <>

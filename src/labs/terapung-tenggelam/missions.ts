@@ -29,6 +29,11 @@ export const TANK_MISSIONS: TankMission[] = [
     hint: 'Batu Sungai (2 L) tenggelam penuh, sedangkan Balok Kayu (massa 3 kg) mendesak 3 L air saat terapung. Gabungkan keduanya!',
     explanation:
       'Menurut Hukum Archimedes, volume air yang naik sama dengan volume bagian benda yang tercelup. Batu tenggelam mendesak 2 L dan kayu mengapung mendesak 3 L air, jadi total air naik 5 L menjadi 25 L!',
+    prediction: {
+      question: 'Saat benda dimasukkan ke tangki, permukaan air akan?',
+      options: ['Naik', 'Tetap', 'Turun'],
+      answer: 'Naik',
+    },
     initialLiquid: 'air',
     initialItems: [],
     availableItems: ['kayu', 'batu', 'es', 'besi'],
@@ -46,6 +51,11 @@ export const TANK_MISSIONS: TankMission[] = [
     hint: 'Benda melayang jika massa (kg) dan volume (L) angkanya sama besar, misalnya 4 kg dan 4 L.',
     explanation:
       'Saat massa jenis benda sama dengan massa jenis cairan (Massa ÷ Volume = 1,00 kg/L), gaya berat dan gaya apung sama kuat sehingga benda melayang tenang di dalam air!',
+    prediction: {
+      question: 'Jika massa jenis benda sama dengan air (1,00 kg/L), benda akan?',
+      options: ['Terapung di Atas', 'Melayang di Tengah', 'Tenggelam ke Dasar'],
+      answer: 'Melayang di Tengah',
+    },
     initialLiquid: 'air',
     initialItems: [
       { type: 'kustom', massKg: 6.0, volumeL: 4.0, locked: true },
@@ -65,6 +75,11 @@ export const TANK_MISSIONS: TankMission[] = [
     hint: 'Pilih tombol Bentuk Plastisin: Perahu Berongga di panel kiri agar volumenya membesar sehingga massa jenis totalnya lebih kecil dari air.',
     explanation:
       'Massa plastisin tetap 3,2 kg, namun ketika dibentuk berongga seperti perahu, ruang udaranya memperbesar volume terdesak menjadi 5,0 L sehingga massa jenis rata-ratanya turun menjadi 0,64 kg/L (< 1,00 kg/L) dan terapung!',
+    prediction: {
+      question: 'Jika bola plastisin dibentuk jadi perahu berongga, plastisin akan?',
+      options: ['Terapung', 'Tenggelam'],
+      answer: 'Terapung',
+    },
     initialLiquid: 'air',
     initialItems: [
       { type: 'plastisin', massKg: 3.2, volumeL: 2.0, locked: true },

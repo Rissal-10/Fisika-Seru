@@ -16,6 +16,7 @@ import { TactileButton } from '../../components/ui/TactileButton';
 import { comparePrediction, PredictionComparison } from '../../data/predictions';
 import { BOTI_STICKERS } from '../../data/stickers';
 import { LabMode, ModuleId, ObservationRecord, SharedLabRoutingProps } from '../../types/lab';
+import { useIsCompactViewport } from '../../utils/useIsCompactViewport';
 import {
   calculateHydrostatic,
   calculatePascal,
@@ -90,6 +91,7 @@ export function TekananHidrolikLab({
 
   const missionWonRef = useRef(false);
   const attemptRecordedRef = useRef(false);
+  const isCompact = useIsCompactViewport();
   const activeMission = HYDRAULIC_MISSIONS[missionIdx];
   const activeLoad = HYDRAULIC_LOADS[state.loadId];
 
@@ -106,11 +108,8 @@ export function TekananHidrolikLab({
     [state.manometerDepthM],
   );
 
-  const actualPredictionOutcome = useMemo(() => {
-    if (movesCount === 0 && wonStars === null) return null;
-    if (state.tab === 'hidrostatis' || wonStars !== null) return 'Lubang Tengah (2 m)';
-    return null;
-  }, [movesCount, state.tab, wonStars]);
+  const actualPredictionOutcome =
+    wonStars !== null ? activeMission.prediction.answer : null;
 
   const predictionComparison: PredictionComparison | null = useMemo(
     () => comparePrediction(selectedGuess, actualPredictionOutcome),
@@ -296,7 +295,7 @@ export function TekananHidrolikLab({
               updateState({ tab: t.id });
             }}
             aria-pressed={state.tab === t.id}
-            className={`min-h-[40px] rounded-xl border px-2 py-1.5 text-xs font-bold cursor-pointer ${
+            className={`min-h-[44px] rounded-xl border px-2 py-1.5 text-xs font-bold cursor-pointer ${
               state.tab === t.id
                 ? 'border-[#152842] bg-[#1F3B60] text-[#F5EAD8] shadow-[0_2px_0_0_#152842]'
                 : 'border-[#E2D3BC] bg-[#FFFBF2] text-[#1F3B60] hover:bg-white'
@@ -325,14 +324,14 @@ export function TekananHidrolikLab({
                       updateState({ loadId: lid });
                     }}
                     aria-pressed={state.loadId === lid}
-                    className={`min-h-[42px] rounded-xl border px-1.5 py-1 text-[11px] font-bold cursor-pointer ${
+                    className={`min-h-[44px] rounded-xl border px-1.5 py-1.5 text-xs font-bold cursor-pointer ${
                       state.loadId === lid
                         ? 'border-[#E09F2D] bg-[#FFC24F] text-[#1F3B60]'
                         : 'border-[#E2D3BC] bg-[#FFFBF2] text-[#1F3B60] hover:bg-white'
                     }`}
                   >
                     {load.name}
-                    <span className="block font-mono text-[10px] opacity-80">
+                    <span className="block font-mono text-xs opacity-80">
                       {load.weightN.toLocaleString('id-ID')} N
                     </span>
                   </button>
@@ -409,7 +408,7 @@ export function TekananHidrolikLab({
                     updateState({ activeSpoutDepthM: depth });
                   }}
                   aria-pressed={state.activeSpoutDepthM === depth}
-                  className={`min-h-[42px] rounded-xl border px-2 py-1 text-xs font-bold cursor-pointer ${
+                  className={`min-h-[44px] rounded-xl border px-2 py-1 text-xs font-bold cursor-pointer ${
                     state.activeSpoutDepthM === depth
                       ? 'border-[#E09F2D] bg-[#FFC24F] text-[#1F3B60]'
                       : 'border-[#E2D3BC] bg-[#FFFBF2] text-[#1F3B60] hover:bg-white'
@@ -477,16 +476,22 @@ export function TekananHidrolikLab({
   const p1Width = 26 + state.a1Cm2 * 1.4;
   const p2Width = 58 + (state.a2Cm2 / 400) * 95;
   const liftOffsetY = pascal.lifted ? -32 : 8;
+  const p1X = isCompact ? 115 : 155;
+  const p2X = isCompact ? 315 : 470;
 
   // Hydrostatic visual coordinates
+  const tankX = isCompact ? 68 : 95;
+  const tankW = isCompact ? 96 : 120;
+  const tankRightX = tankX + tankW;
+  const jetPxPerM = isCompact ? 56 : 85;
   const spoutY = 70 + state.activeSpoutDepthM * 55; // tank top y=70, bottom y=290 (4m * 55px/m)
   const floorY = 290;
-  const targetX = 215 + hydroSpout.jetRangeM * 85;
-  const ctrlX = (215 + targetX) / 2;
+  const targetX = tankRightX + hydroSpout.jetRangeM * jetPxPerM;
+  const ctrlX = (tankRightX + targetX) / 2;
   const ctrlY = spoutY;
 
   const canvasArea = (
-    <div className="relative flex-1 flex flex-col">
+    <div className="relative flex-1 flex flex-col lg:min-h-0">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2D3BC] bg-[#F5EAD8]/80 px-4 py-2 text-xs sm:text-sm">
         {state.tab === 'pascal' ? (
           <>
@@ -513,18 +518,27 @@ export function TekananHidrolikLab({
         )}
       </div>
 
-      <div className="relative flex-1 min-h-[240px] sm:min-h-[340px] bg-gradient-to-b from-[#FFFBF2] to-[#F5EAD8]/70 px-3 py-2 flex items-center justify-center">
+      <div className="relative flex-1 min-h-[300px] lg:min-h-0 bg-gradient-to-b from-[#FFFBF2] to-[#F5EAD8]/70 px-2 sm:px-3 py-2 flex items-center justify-center">
         {state.tab === 'pascal' ? (
           <svg
-            viewBox="0 0 680 350"
+            viewBox={isCompact ? '0 0 440 380' : '0 0 680 350'}
             className="w-full h-full max-h-[540px]"
             aria-label="Simulasi Dongkrak Hidrolik Hukum Pascal"
           >
-            <rect x="24" y="300" width="632" height="44" rx="12" fill="#E2D3BC" stroke="#D5C2A3" strokeWidth="1.5" />
+            <rect
+              x="16"
+              y={isCompact ? 305 : 300}
+              width={isCompact ? 408 : 632}
+              height={isCompact ? 58 : 44}
+              rx="12"
+              fill="#E2D3BC"
+              stroke="#D5C2A3"
+              strokeWidth="1.5"
+            />
 
             {/* U-tube hydraulic chamber */}
             <path
-              d={`M ${155 - p1Width / 2} 145 V 285 H ${470 + p2Width / 2} V ${165 + liftOffsetY * 0.35} H ${470 - p2Width / 2} V 240 H ${155 + p1Width / 2} V 145 Z`}
+              d={`M ${p1X - p1Width / 2} 145 V 285 H ${p2X + p2Width / 2} V ${165 + liftOffsetY * 0.35} H ${p2X - p2Width / 2} V 240 H ${p1X + p1Width / 2} V 145 Z`}
               fill="#2B7A9B"
               fillOpacity="0.45"
               stroke="#1F3B60"
@@ -533,7 +547,7 @@ export function TekananHidrolikLab({
             />
 
             {/* Small Piston A1 */}
-            <g transform={`translate(155, ${145 + (pascal.lifted ? 16 : 0)})`}>
+            <g transform={`translate(${p1X}, ${145 + (pascal.lifted ? 16 : 0)})`}>
               <rect
                 x={-p1Width / 2}
                 y="-14"
@@ -546,17 +560,33 @@ export function TekananHidrolikLab({
               />
               <line x1="0" y1="-65" x2="0" y2="-22" stroke="#E05A47" strokeWidth="6" />
               <polygon points="0,-14 -8,-28 8,-28" fill="#E05A47" />
-              <text x="0" y="-74" textAnchor="middle" fill="#B83E2D" fontSize="13" fontWeight="bold">
+              <text x="0" y="-74" textAnchor="middle" fill="#B83E2D" fontSize={isCompact ? 15 : 13} fontWeight="bold">
                 F1 = {state.f1N} N
               </text>
             </g>
-            <rect x="105" y="310" width="100" height="24" rx="6" fill="#FFFBF2" stroke="#1F3B60" strokeWidth="2" />
-            <text x="155" y="326" textAnchor="middle" fill="#1F3B60" fontSize="11" fontWeight="bold">
+            <rect
+              x={p1X - (isCompact ? 62 : 50)}
+              y={isCompact ? 316 : 310}
+              width={isCompact ? 124 : 100}
+              height={isCompact ? 32 : 24}
+              rx="6"
+              fill="#FFFBF2"
+              stroke="#1F3B60"
+              strokeWidth="2"
+            />
+            <text
+              x={p1X}
+              y={isCompact ? 337 : 326}
+              textAnchor="middle"
+              fill="#1F3B60"
+              fontSize={isCompact ? 13 : 11}
+              fontWeight="bold"
+            >
               A1 = {state.a1Cm2} cm²
             </text>
 
             {/* Large Piston A2 & Load */}
-            <g transform={`translate(470, ${165 + liftOffsetY})`}>
+            <g transform={`translate(${p2X}, ${165 + liftOffsetY})`}>
               <rect
                 x={-p2Width / 2}
                 y="-16"
@@ -578,30 +608,62 @@ export function TekananHidrolikLab({
                 stroke="#1F3B60"
                 strokeWidth="3"
               />
-              <text x="0" y="-48" textAnchor="middle" fill={pascal.lifted ? '#1F3B60' : '#FFFBF2'} fontSize="14" fontWeight="bold">
+              <text x="0" y="-48" textAnchor="middle" fill={pascal.lifted ? '#1F3B60' : '#FFFBF2'} fontSize={isCompact ? 15 : 14} fontWeight="bold">
                 {activeLoad.name}
               </text>
-              <text x="0" y="-30" textAnchor="middle" fill={pascal.lifted ? '#1F3B60' : '#FFFBF2'} fontSize="12" fontWeight="bold">
+              <text x="0" y="-29" textAnchor="middle" fill={pascal.lifted ? '#1F3B60' : '#FFFBF2'} fontSize={isCompact ? 13 : 12} fontWeight="bold">
                 {activeLoad.weightN.toLocaleString('id-ID')} N
               </text>
             </g>
-            <rect x="372" y="310" width="196" height="24" rx="6" fill="#FFFBF2" stroke="#1F3B60" strokeWidth="2" />
-            <text x="470" y="326" textAnchor="middle" fill="#1F3B60" fontSize="11" fontWeight="bold">
+            <rect
+              x={p2X - (isCompact ? 105 : 98)}
+              y={isCompact ? 316 : 310}
+              width={isCompact ? 210 : 196}
+              height={isCompact ? 32 : 24}
+              rx="6"
+              fill="#FFFBF2"
+              stroke="#1F3B60"
+              strokeWidth="2"
+            />
+            <text
+              x={p2X}
+              y={isCompact ? 337 : 326}
+              textAnchor="middle"
+              fill="#1F3B60"
+              fontSize={isCompact ? 13 : 11}
+              fontWeight="bold"
+            >
               F2 = {Math.round(pascal.f2N).toLocaleString('id-ID')} N · A2 = {state.a2Cm2} cm²
             </text>
           </svg>
         ) : (
           <svg
-            viewBox="0 0 680 350"
+            viewBox={isCompact ? '0 0 450 380' : '0 0 680 350'}
             className="w-full h-full max-h-[540px]"
             aria-label="Tangki Hidrostatis dengan Keran dan Manometer"
           >
             {/* Floor */}
-            <rect x="24" y={floorY} width="632" height="52" rx="12" fill="#E2D3BC" stroke="#D5C2A3" strokeWidth="1.5" />
+            <rect
+              x="16"
+              y={floorY}
+              width={isCompact ? 418 : 632}
+              height="62"
+              rx="12"
+              fill="#E2D3BC"
+              stroke="#D5C2A3"
+              strokeWidth="1.5"
+            />
 
             {/* Tank 4m tall: y=70..290 */}
-            <rect x="95" y="70" width="120" height="220" rx="6" fill="#2B7A9B" fillOpacity="0.45" stroke="#1F3B60" strokeWidth="4" />
-            <text x="155" y="56" textAnchor="middle" fill="#1F3B60" fontSize="12" fontWeight="bold">
+            <rect x={tankX} y="70" width={tankW} height="220" rx="6" fill="#2B7A9B" fillOpacity="0.45" stroke="#1F3B60" strokeWidth="4" />
+            <text
+              x={tankX + tankW / 2}
+              y="54"
+              textAnchor="middle"
+              fill="#1F3B60"
+              fontSize={isCompact ? 14 : 12}
+              fontWeight="bold"
+            >
               Tangki Air (H = 4 m)
             </text>
 
@@ -618,17 +680,25 @@ export function TekananHidrolikLab({
                   }}
                   className="cursor-pointer"
                 >
+                  <rect x={tankRightX - 6} y={sy - 18} width="38" height="36" fill="transparent" />
                   <rect
-                    x="212"
-                    y={sy - 7}
-                    width="18"
-                    height="14"
+                    x={tankRightX - 3}
+                    y={sy - 8}
+                    width="20"
+                    height="16"
                     rx="3"
                     fill={active ? '#FFC24F' : '#526785'}
                     stroke="#1F3B60"
                     strokeWidth="2"
                   />
-                  <text x="78" y={sy + 4} textAnchor="end" fill="#1F3B60" fontSize="11" fontWeight="bold">
+                  <text
+                    x={tankX - 10}
+                    y={sy + 5}
+                    textAnchor="end"
+                    fill="#1F3B60"
+                    fontSize={isCompact ? 14 : 11}
+                    fontWeight="bold"
+                  >
                     h={d}m
                   </text>
                 </g>
@@ -637,7 +707,7 @@ export function TekananHidrolikLab({
 
             {/* Parabolic Water Jet */}
             <path
-              d={`M 230 ${spoutY} Q ${ctrlX} ${ctrlY}, ${targetX} ${floorY}`}
+              d={`M ${tankRightX + 17} ${spoutY} Q ${ctrlX} ${ctrlY}, ${targetX} ${floorY}`}
               fill="none"
               stroke="#2B7A9B"
               strokeWidth="6"
@@ -646,20 +716,27 @@ export function TekananHidrolikLab({
             <circle cx={targetX} cy={floorY} r="7" fill="#2E9B6B" />
 
             {/* Target Bucket at 4.0 m */}
-            <g transform={`translate(${215 + 4 * 85}, ${floorY - 22})`}>
-              <rect x="-24" y="0" width="48" height="22" rx="5" fill="#FFC24F" stroke="#1F3B60" strokeWidth="2.5" />
-              <text x="0" y="15" textAnchor="middle" fill="#1F3B60" fontSize="10" fontWeight="bold">
+            <g transform={`translate(${tankRightX + 4 * jetPxPerM}, ${floorY - 26})`}>
+              <rect x="-32" y="0" width="64" height="26" rx="5" fill="#FFC24F" stroke="#1F3B60" strokeWidth="2.5" />
+              <text x="0" y="17" textAnchor="middle" fill="#1F3B60" fontSize={isCompact ? 12 : 10} fontWeight="bold">
                 Target 4m
               </text>
             </g>
 
             {/* Floor Ruler */}
             {[1, 2, 3, 4].map((m) => {
-              const rx = 215 + m * 85;
+              const rx = tankRightX + m * jetPxPerM;
               return (
                 <g key={m}>
-                  <line x1={rx} y1={floorY} x2={rx} y2={floorY + 12} stroke="#1F3B60" strokeWidth="2" />
-                  <text x={rx} y={floorY + 28} textAnchor="middle" fill="#1F3B60" fontSize="11" fontWeight="bold">
+                  <line x1={rx} y1={floorY} x2={rx} y2={floorY + 14} stroke="#1F3B60" strokeWidth="2" />
+                  <text
+                    x={rx}
+                    y={floorY + 34}
+                    textAnchor="middle"
+                    fill="#1F3B60"
+                    fontSize={isCompact ? 13.5 : 11}
+                    fontWeight="bold"
+                  >
                     {m} m
                   </text>
                 </g>
@@ -667,12 +744,19 @@ export function TekananHidrolikLab({
             })}
 
             {/* Manometer Probe inside Tank */}
-            <g transform={`translate(145, ${70 + state.manometerDepthM * 55})`}>
+            <g transform={`translate(${tankX + tankW / 2 - 8}, ${70 + state.manometerDepthM * 55})`}>
               <circle cx="0" cy="0" r="10" fill="#E05A47" stroke="#FFFBF2" strokeWidth="2.5" />
               <line x1="0" y1="-10" x2="0" y2={-(state.manometerDepthM * 55) - 25} stroke="#1F3B60" strokeWidth="2" strokeDasharray="3 2" />
             </g>
-            <rect x="25" y="25" width="110" height="36" rx="8" fill="#152842" />
-            <text x="80" y="47" textAnchor="middle" fill="#FFC24F" fontSize="12" fontWeight="bold">
+            <rect x={isCompact ? 286 : 525} y="16" width={isCompact ? 142 : 128} height="36" rx="8" fill="#152842" />
+            <text
+              x={isCompact ? 357 : 589}
+              y="39"
+              textAnchor="middle"
+              fill="#FFC24F"
+              fontSize={isCompact ? 14 : 12}
+              fontWeight="bold"
+            >
               P = {hydroManometer.pressureKPa.toFixed(1)} kPa
             </text>
           </svg>

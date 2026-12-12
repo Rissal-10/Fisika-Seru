@@ -96,7 +96,7 @@ export function StudentResultCardModal({
 
           <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-[#E2D3BC] bg-[#F5EAD8]/70 p-3 text-center">
             <div>
-              <span className="block text-[11px] font-medium text-[#526785]">Bintang Misi</span>
+              <span className="block text-xs font-medium text-[#526785]">Bintang Misi</span>
               <div className="mt-1 flex items-center justify-center gap-1">
                 {[1, 2, 3].map((idx) => (
                   <Star
@@ -111,20 +111,20 @@ export function StudentResultCardModal({
               </div>
             </div>
             <div>
-              <span className="block text-[11px] font-medium text-[#526785]">Percobaan</span>
+              <span className="block text-xs font-medium text-[#526785]">Percobaan</span>
               <span className="mt-1 block font-mono text-base font-bold tabular-nums text-[#1F3B60]">
                 {Math.max(1, attempts)}x
               </span>
             </div>
             <div>
-              <span className="block text-[11px] font-medium text-[#526785]">Stiker BOTI</span>
+              <span className="block text-xs font-medium text-[#526785]">Stiker BOTI</span>
               <span className="mt-1 block font-mono text-base font-bold tabular-nums text-[#2B7A9B]">
                 {unlockedStickersCount}/10
               </span>
             </div>
           </div>
 
-          <p className="mt-3 text-[11px] text-[#526785]">
+          <p className="mt-3 text-xs text-[#526785]">
             Kartu ini disimpan di perangkat siswa untuk laporan tugas praktikum ringan.
           </p>
         </div>

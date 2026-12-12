@@ -1,4 +1,5 @@
 import { SimpleMissionItem } from '../../components/ui/MissionPanelCard';
+import { PredictionSpec } from '../../data/predictions';
 
 export type HydraulicLoadId = 'motor' | 'mobil' | 'gajah';
 
@@ -88,6 +89,7 @@ export interface HydraulicState {
 export interface HydraulicMission extends SimpleMissionItem {
   hint: string;
   explanation: string;
+  prediction: PredictionSpec & { answer: string };
   initialState: HydraulicState;
   checkWin: (state: HydraulicState) => boolean;
 }
@@ -102,6 +104,11 @@ export const HYDRAULIC_MISSIONS: HydraulicMission[] = [
     hint: 'Dengan A1 = 10 cm² dan A2 = 200 cm² (rasio 20:1), F1 = 500 N sudah menghasilkan 10.000 N!',
     explanation:
       'Menurut Hukum Pascal (F1/A1 = F2/A2), memperbesar perbandingan luas piston A2/A1 hingga 20 kali lipat membuat gaya angkat ikut berlipat 20 kali!',
+    prediction: {
+      question: 'Supaya gaya angkat makin besar, piston besar (A2) harus diapakan?',
+      options: ['Diperbesar', 'Diperkecil'],
+      answer: 'Diperbesar',
+    },
     initialState: {
       tab: 'pascal',
       f1N: 500,
@@ -125,6 +132,11 @@ export const HYDRAULIC_MISSIONS: HydraulicMission[] = [
     hint: 'Pilih beban Gajah, kecilkan A1 atau perbesar A2 hingga F2 >= 20.000 N.',
     explanation:
       'Tekanan diteruskan ke segala arah sama besar dalam fluida tertutup, memungkinkan gaya kecil mengangkat beban raksasa jika luas piston keluaran sangat besar.',
+    prediction: {
+      question: 'Kalau F1 tetap dan piston kecil (A1) diperkecil, gaya angkat jadi?',
+      options: ['Makin Besar', 'Tetap', 'Makin Kecil'],
+      answer: 'Makin Besar',
+    },
     initialState: {
       tab: 'pascal',
       f1N: 500,
@@ -148,6 +160,11 @@ export const HYDRAULIC_MISSIONS: HydraulicMission[] = [
     hint: 'Lubang paling bawah tekanannya paling besar, tetapi cepat menyentuh lantai. Coba keran tengah di kedalaman 2 m (setengah tinggi tangki 4 m)!',
     explanation:
       'Tekanan hidrostatis (P = ρ·g·h) terbesar memang di dasar, tetapi jarak pancaran terjauh (R = 2√(h·(H−h))) tercapai tepat di setengah tinggi air!',
+    prediction: {
+      question: 'Lubang mana yang memancar paling jauh?',
+      options: ['Lubang Atas (1 m)', 'Lubang Tengah (2 m)', 'Lubang Bawah (3 m)'],
+      answer: 'Lubang Tengah (2 m)',
+    },
     initialState: {
       tab: 'hidrostatis',
       f1N: 500,

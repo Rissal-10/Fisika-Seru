@@ -1,4 +1,5 @@
 import { SimpleMissionItem } from '../../components/ui/MissionPanelCard';
+import { PredictionSpec } from '../../data/predictions';
 
 export type BurnerPower = 0 | 1 | 2 | 3; // Mati, Kecil, Sedang, Besar
 export type MatterPhase =
@@ -102,6 +103,7 @@ export function stepHeatingModel(
 export interface HeatingMission extends SimpleMissionItem {
   hint: string;
   explanation: string;
+  prediction?: PredictionSpec & { answer: string };
   initialState: HeatingState;
   checkWin: (state: HeatingState, burnerPower: BurnerPower) => boolean;
 }
@@ -128,6 +130,11 @@ export const HEATING_MISSIONS: HeatingMission[] = [
     hint: 'Tunggu suhu naik mendekati 50 °C, lalu segera klik tombol Api Mati.',
     explanation:
       'Setelah melebur sempurna, kalor menaikkan suhu air secara linear (Q = m·c·ΔT) hingga api dimatikan.',
+    prediction: {
+      question: 'Saat air dipanaskan dari 5 °C menuju 50 °C, suhunya akan?',
+      options: ['Naik Terus', 'Tetap di 5 °C'],
+      answer: 'Naik Terus',
+    },
     initialState: { tempC: 5, meltProgress: 1, boilProgress: 0, timeSec: 0 },
     checkWin: (s, power) =>
       s.meltProgress >= 1 && s.tempC >= 47 && s.tempC <= 55 && power === 0,

@@ -1,4 +1,3 @@
-import { LAB_MODULES } from '../data/modules';
 import { MissionProgress, ModuleId } from '../types/lab';
 
 export interface StickerDefinition {
@@ -8,6 +7,7 @@ export interface StickerDefinition {
   subtitle: string;
   accentColor: string;
   bgColor: string;
+  missionCount: number;
 }
 
 export const BOTI_STICKERS: StickerDefinition[] = [
@@ -18,6 +18,7 @@ export const BOTI_STICKERS: StickerDefinition[] = [
     subtitle: 'Torsi & Katrol',
     accentColor: '#E09F2D',
     bgColor: '#FEF3C7',
+    missionCount: 4,
   },
   {
     moduleId: 'terapung-tenggelam',
@@ -26,6 +27,7 @@ export const BOTI_STICKERS: StickerDefinition[] = [
     subtitle: 'Archimedes',
     accentColor: '#2B7A9B',
     bgColor: '#E0F2FE',
+    missionCount: 4,
   },
   {
     moduleId: 'rangkaian-listrik',
@@ -34,6 +36,7 @@ export const BOTI_STICKERS: StickerDefinition[] = [
     subtitle: 'Sirkuit Listrik',
     accentColor: '#D97706',
     bgColor: '#FEF9C3',
+    missionCount: 3,
   },
   {
     moduleId: 'sinar-cermin',
@@ -42,6 +45,7 @@ export const BOTI_STICKERS: StickerDefinition[] = [
     subtitle: 'Sinar & Pelangi',
     accentColor: '#2E9B6B',
     bgColor: '#D1FAE5',
+    missionCount: 3,
   },
   {
     moduleId: 'magnet-kutub',
@@ -50,6 +54,7 @@ export const BOTI_STICKERS: StickerDefinition[] = [
     subtitle: 'Medan Magnet',
     accentColor: '#E05A47',
     bgColor: '#FEE2E2',
+    missionCount: 3,
   },
   {
     moduleId: 'roller-coaster',
@@ -58,6 +63,7 @@ export const BOTI_STICKERS: StickerDefinition[] = [
     subtitle: 'Energi Mekanik',
     accentColor: '#E05A47',
     bgColor: '#FFEDD5',
+    missionCount: 3,
   },
   {
     moduleId: 'tarik-tambang',
@@ -66,6 +72,7 @@ export const BOTI_STICKERS: StickerDefinition[] = [
     subtitle: 'Hukum Newton',
     accentColor: '#1F3B60',
     bgColor: '#E2E8F0',
+    missionCount: 3,
   },
   {
     moduleId: 'gelombang-bunyi',
@@ -74,6 +81,7 @@ export const BOTI_STICKERS: StickerDefinition[] = [
     subtitle: 'Frekuensi & λ',
     accentColor: '#2B7A9B',
     bgColor: '#CFFAFE',
+    missionCount: 3,
   },
   {
     moduleId: 'kompor-wujud-zat',
@@ -82,6 +90,7 @@ export const BOTI_STICKERS: StickerDefinition[] = [
     subtitle: 'Wujud Zat',
     accentColor: '#D94F3D',
     bgColor: '#FFE4E6',
+    missionCount: 3,
   },
   {
     moduleId: 'tekanan-hidrolik',
@@ -90,14 +99,15 @@ export const BOTI_STICKERS: StickerDefinition[] = [
     subtitle: 'Hidrolik & Fluida',
     accentColor: '#2E9B6B',
     bgColor: '#ECFDF5',
+    missionCount: 3,
   },
 ];
 
 export function getUnlockedStickers(progress: MissionProgress): ModuleId[] {
-  return LAB_MODULES.filter((mod) => {
-    const modProgress = progress[mod.id];
+  return BOTI_STICKERS.filter((sticker) => {
+    const modProgress = progress[sticker.moduleId];
     if (!modProgress) return false;
     const completedMissions = Object.values(modProgress).filter((stars) => stars >= 1).length;
-    return completedMissions >= mod.missionCount;
-  }).map((mod) => mod.id);
+    return completedMissions >= sticker.missionCount;
+  }).map((sticker) => sticker.moduleId);
 }

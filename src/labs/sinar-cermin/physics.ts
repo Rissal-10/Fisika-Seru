@@ -1,3 +1,5 @@
+import { PredictionSpec } from '../../data/predictions';
+
 export interface MirrorElement {
   id: string;
   label: string;
@@ -276,6 +278,7 @@ export interface OpticsMission {
   instruction: string;
   hint: string;
   explanation: string;
+  prediction?: PredictionSpec & { answer: string };
   scene: OpticsSceneInput;
   requirePrism?: boolean;
   requireBounces?: number;
@@ -341,6 +344,11 @@ export const OPTICS_MISSIONS: OpticsMission[] = [
     hint: 'Aktifkan Prisma Kaca, lalu atur sudut senter ke 0° sehingga berkas cahaya menembus prisma dan menyebar menjadi pelangi.',
     explanation:
       'Cahaya tampak terurai (dispersi) saat menembus prisma kaca karena setiap warna memiliki pembelokan indeks bias yang sedikit berbeda!',
+    prediction: {
+      question: 'Saat cahaya putih menembus prisma kaca, cahaya akan?',
+      options: ['Terurai Jadi Pelangi', 'Memantul 1 Warna'],
+      answer: 'Terurai Jadi Pelangi',
+    },
     requirePrism: true,
     scene: {
       sourceX: 70,

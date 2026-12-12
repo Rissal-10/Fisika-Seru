@@ -15,6 +15,7 @@ import { TactileButton } from '../../components/ui/TactileButton';
 import { comparePrediction, PredictionComparison } from '../../data/predictions';
 import { BOTI_STICKERS } from '../../data/stickers';
 import { LabMode, ModuleId, ObservationRecord, SharedLabRoutingProps } from '../../types/lab';
+import { useIsCompactViewport } from '../../utils/useIsCompactViewport';
 import {
   OPTICS_MISSIONS,
   OpticsSceneInput,
@@ -90,13 +91,17 @@ export function SinarCerminLab({
 
   const missionWonRef = useRef(false);
   const attemptRecordedRef = useRef(false);
+  const isCompact = useIsCompactViewport();
   const activeMission = OPTICS_MISSIONS[missionIdx];
   const trace = useMemo(() => traceOpticsScene(scene), [scene]);
 
   const actualPredictionOutcome = useMemo(() => {
+    if (activeMission.requirePrism) {
+      return trace.hitPrism || wonStars !== null ? 'Terurai Jadi Pelangi' : null;
+    }
     if (movesCount === 0) return null;
     return trace.hitCrystal ? 'Mengenai Kristal' : 'Meleset / Terhalang';
-  }, [movesCount, trace.hitCrystal]);
+  }, [activeMission.requirePrism, movesCount, trace.hitCrystal, trace.hitPrism, wonStars]);
 
   const predictionComparison: PredictionComparison | null = useMemo(
     () => comparePrediction(selectedGuess, actualPredictionOutcome),
@@ -305,7 +310,7 @@ export function SinarCerminLab({
                   sound.playClick();
                   updateMirrorAngle(m.id, Math.max(0, m.angleDeg - 5));
                 }}
-                className="min-h-[32px] rounded-lg border border-[#E2D3BC] bg-[#F5EAD8] text-xs font-bold text-[#1F3B60] hover:bg-white cursor-pointer"
+                className="min-h-[44px] rounded-lg border border-[#E2D3BC] bg-[#F5EAD8] text-xs font-bold text-[#1F3B60] hover:bg-white cursor-pointer"
               >
                 Putar -5°
               </button>
@@ -315,7 +320,7 @@ export function SinarCerminLab({
                   sound.playClick();
                   updateMirrorAngle(m.id, Math.min(180, m.angleDeg + 5));
                 }}
-                className="min-h-[32px] rounded-lg border border-[#E2D3BC] bg-[#F5EAD8] text-xs font-bold text-[#1F3B60] hover:bg-white cursor-pointer"
+                className="min-h-[44px] rounded-lg border border-[#E2D3BC] bg-[#F5EAD8] text-xs font-bold text-[#1F3B60] hover:bg-white cursor-pointer"
               >
                 Putar +5°
               </button>
@@ -324,7 +329,7 @@ export function SinarCerminLab({
         ))}
 
       {/* Prism Toggle */}
-      <label className="flex min-h-[40px] cursor-pointer items-center justify-between rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-1.5 text-xs sm:text-sm font-medium text-[#1F3B60]">
+      <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-1.5 text-xs sm:text-sm font-medium text-[#1F3B60]">
         <span className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-[#E09F2D]" />
           Prisma Kaca (Pelangi)
@@ -341,7 +346,7 @@ export function SinarCerminLab({
             }));
             setMovesCount((c) => c + 1);
           }}
-          className="h-4 w-4 accent-[#1F3B60]"
+          className="h-5 w-5 accent-[#1F3B60]"
         />
       </label>
 
@@ -359,7 +364,7 @@ export function SinarCerminLab({
   );
 
   const canvasArea = (
-    <div className="relative flex-1 flex flex-col">
+    <div className="relative flex-1 flex flex-col lg:min-h-0">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2D3BC] bg-[#F5EAD8]/80 px-4 py-2 text-xs sm:text-sm">
         <span className={`font-medium ${trace.hitCrystal ? 'text-[#1E6B49] font-bold' : 'text-[#1F3B60]'}`}>
           {trace.hitCrystal
@@ -371,9 +376,9 @@ export function SinarCerminLab({
         </span>
       </div>
 
-      <div className="relative flex-1 min-h-[360px] bg-[#152842] flex items-center justify-center p-3">
+      <div className="relative flex-1 min-h-[300px] lg:min-h-0 bg-[#152842] flex items-center justify-center p-2 sm:p-3">
         <svg
-          viewBox="0 0 680 380"
+          viewBox={isCompact ? '20 40 580 305' : '0 0 680 380'}
           className="w-full h-full max-h-[540px]"
           aria-label="Meja optik sinar dan cermin"
         >
@@ -415,7 +420,7 @@ export function SinarCerminLab({
                 stroke="#FFFBF2"
                 strokeWidth="2.5"
               />
-              <text x="0" y="42" textAnchor="middle" fill="#F5EAD8" fontSize="11" fontWeight="bold">
+              <text x="0" y="44" textAnchor="middle" fill="#F5EAD8" fontSize={isCompact ? 14 : 11} fontWeight="bold">
                 Prisma
               </text>
             </g>
@@ -449,7 +454,7 @@ export function SinarCerminLab({
                     strokeLinecap="round"
                   />
                   <circle cx={m.x} cy={m.y} r="5" fill="#FFC24F" />
-                  <text x={m.x} y={m.y + 30} textAnchor="middle" fill="#F5EAD8" fontSize="11" fontWeight="bold">
+                  <text x={m.x} y={m.y + 62} textAnchor="middle" fill="#F5EAD8" fontSize={isCompact ? 14 : 11} fontWeight="bold">
                     {m.label} ({m.angleDeg}°)
                   </text>
                 </g>
@@ -460,8 +465,24 @@ export function SinarCerminLab({
           {trace.reflections.map((ref, idx) => (
             <g key={idx}>
               <circle cx={ref.x} cy={ref.y} r="5" fill="#FFC24F" />
-              <rect x={ref.x + 14} y={ref.y - 24} width="84" height="20" rx="5" fill="#1F3B60" stroke="#2B7A9B" strokeWidth="1.2" />
-              <text x={ref.x + 56} y={ref.y - 10} textAnchor="middle" fill="#F5EAD8" fontSize="10" fontWeight="bold">
+              <rect
+                x={ref.x + 12}
+                y={ref.y - 26}
+                width={isCompact ? 112 : 84}
+                height={isCompact ? 24 : 20}
+                rx="5"
+                fill="#1F3B60"
+                stroke="#2B7A9B"
+                strokeWidth="1.2"
+              />
+              <text
+                x={ref.x + (isCompact ? 68 : 54)}
+                y={ref.y - 10}
+                textAnchor="middle"
+                fill="#F5EAD8"
+                fontSize={isCompact ? 12.5 : 10}
+                fontWeight="bold"
+              >
                 θi={ref.incidentDeg}° θr={ref.reflectedDeg}°
               </text>
             </g>
@@ -484,7 +505,7 @@ export function SinarCerminLab({
               stroke="#FFFBF2"
               strokeWidth="2.5"
             />
-            <text x="0" y="40" textAnchor="middle" fill="#F5EAD8" fontSize="11" fontWeight="bold">
+            <text x="0" y="42" textAnchor="middle" fill="#F5EAD8" fontSize={isCompact ? 14 : 11} fontWeight="bold">
               Kristal
             </text>
           </g>
@@ -511,7 +532,7 @@ export function SinarCerminLab({
               ),
             }));
           }}
-          className="rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-1.5 text-xs font-semibold hover:bg-white cursor-pointer"
+          className="min-h-[44px] rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-1.5 text-xs font-semibold hover:bg-white cursor-pointer"
         >
           {scene.mirrors[1].enabled ? 'Sembunyikan Cermin 2' : 'Tambah Cermin 2'}
         </button>

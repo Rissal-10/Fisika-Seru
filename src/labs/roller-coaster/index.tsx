@@ -367,14 +367,14 @@ export function RollerCoasterLab({
                   updateConfig({ planet: pid });
                 }}
                 aria-pressed={config.planet === pid}
-                className={`min-h-[42px] rounded-xl border px-2 py-1 text-[11px] font-bold cursor-pointer ${
+                className={`min-h-[44px] rounded-xl border px-2 py-1.5 text-xs font-bold cursor-pointer ${
                   config.planet === pid
                     ? 'border-[#152842] bg-[#1F3B60] text-[#F5EAD8]'
                     : 'border-[#E2D3BC] bg-[#FFFBF2] text-[#1F3B60] hover:bg-white'
                 }`}
               >
                 {p.name}
-                <span className="block font-mono text-[10px] opacity-80">{p.gravity} m/s²</span>
+                <span className="block font-mono text-xs opacity-80">{p.gravity} m/s²</span>
               </button>
             );
           })}
@@ -382,7 +382,7 @@ export function RollerCoasterLab({
       </div>
 
       {/* Friction toggle */}
-      <label className="flex min-h-[40px] cursor-pointer items-center justify-between rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-1.5 text-xs font-semibold text-[#1F3B60]">
+      <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-1.5 text-xs font-semibold text-[#1F3B60]">
         <span className="flex items-center gap-1.5">
           <Flame className="h-4 w-4 text-[#E05A47]" />
           Gesekan Rel Aktif
@@ -391,7 +391,7 @@ export function RollerCoasterLab({
           type="checkbox"
           checked={config.frictionEnabled}
           onChange={(e) => updateConfig({ frictionEnabled: e.target.checked })}
-          className="h-4 w-4 accent-[#E05A47]"
+          className="h-5 w-5 accent-[#E05A47]"
         />
       </label>
 
@@ -421,7 +421,7 @@ export function RollerCoasterLab({
   );
 
   const canvasArea = (
-    <div className="relative flex-1 flex flex-col">
+    <div className="relative flex-1 flex flex-col lg:min-h-0">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2D3BC] bg-[#F5EAD8]/80 px-4 py-2 text-xs sm:text-sm">
         <span className="font-medium text-[#1F3B60]">{statusMessage}</span>
         <span className="inline-flex items-center gap-1.5 font-mono text-xs tabular-nums text-[#2B7A9B] font-semibold">
@@ -430,11 +430,11 @@ export function RollerCoasterLab({
         </span>
       </div>
 
-      <div className="relative flex-1 min-h-[240px] sm:min-h-[340px] bg-gradient-to-b from-[#FFFBF2] to-[#F5EAD8]/70 flex flex-col justify-between gap-2">
+      <div className="relative flex-1 min-h-[240px] lg:min-h-0 bg-gradient-to-b from-[#FFFBF2] to-[#F5EAD8]/70 flex flex-col justify-between gap-2">
         <svg
           viewBox="0 0 680 350"
           preserveAspectRatio="xMidYMid meet"
-          className="w-full flex-1 min-h-[220px] max-h-[480px]"
+          className="w-full flex-1 min-h-[200px] lg:min-h-0 max-h-[480px]"
           aria-label="Lintasan Roller Coaster"
         >
           {/* Sky / grid lines */}

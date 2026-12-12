@@ -106,11 +106,23 @@ export function TerapungTenggelamLab({
     [customMassKg, customVolumeL],
   );
   const actualPredictionOutcome = useMemo(() => {
+    if (activeMission.winType === 'target_level_25') {
+      return movesCount > 0 && items.length > 0 ? 'Naik' : null;
+    }
+    if (activeMission.winType === 'neutral_custom') {
+      if (wonStars !== null || Math.abs(customDensity - liquid.density) <= 0.04) {
+        return 'Melayang di Tengah';
+      }
+      return null;
+    }
+    if (activeMission.winType === 'float_plastisin') {
+      return clayShape === 'perahu' || wonStars !== null ? 'Terapung' : null;
+    }
     if (movesCount === 0 || items.length === 0) return null;
     const focusItem = items[items.length - 1];
     const density = focusItem.massKg / Math.max(0.1, focusItem.volumeL);
     return density <= liquid.density ? 'Terapung' : 'Tenggelam';
-  }, [items, liquid.density, movesCount]);
+  }, [activeMission.winType, clayShape, customDensity, items, liquid.density, movesCount, wonStars]);
   const predictionComparison: PredictionComparison | null = useMemo(
     () => comparePrediction(selectedGuess, actualPredictionOutcome),
     [actualPredictionOutcome, selectedGuess],
@@ -379,9 +391,16 @@ export function TerapungTenggelamLab({
     engineRef.current = engine;
     const handleResize = () => engine.resize();
     window.addEventListener('resize', handleResize);
+    const parentEl = canvas.parentElement;
+    const ro =
+      typeof ResizeObserver !== 'undefined' && parentEl
+        ? new ResizeObserver(() => engine.resize())
+        : null;
+    if (ro && parentEl) ro.observe(parentEl);
 
     return () => {
       window.removeEventListener('resize', handleResize);
+      ro?.disconnect();
       engine.destroy();
       engineRef.current = null;
     };
@@ -511,7 +530,7 @@ export function TerapungTenggelamLab({
                   setMovesCount((c) => c + 1);
                 }}
                 aria-pressed={active}
-                className={`flex min-h-[40px] items-center justify-between rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                className={`flex min-h-[44px] items-center justify-between rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                   active
                     ? 'border-[#E09F2D] bg-[#FFFBF2] text-[#1F3B60] ring-2 ring-[#FFC24F]'
                     : 'border-[#E2D3BC] bg-[#FFFBF2]/75 text-[#1F3B60] hover:bg-[#FFFBF2]'
@@ -597,7 +616,7 @@ export function TerapungTenggelamLab({
                 setMovesCount((c) => c + 1);
               }}
               aria-pressed={clayShape === 'bola'}
-              className={`min-h-[34px] rounded-lg border px-2 py-1 text-xs font-semibold cursor-pointer ${
+              className={`min-h-[44px] rounded-lg border px-2 py-1.5 text-xs font-semibold cursor-pointer ${
                 clayShape === 'bola'
                   ? 'border-[#E09F2D] bg-[#FFC24F] text-[#1F3B60]'
                   : 'border-[#E2D3BC] bg-[#F5EAD8] text-[#1F3B60] hover:bg-white'
@@ -613,7 +632,7 @@ export function TerapungTenggelamLab({
                 setMovesCount((c) => c + 1);
               }}
               aria-pressed={clayShape === 'perahu'}
-              className={`min-h-[34px] rounded-lg border px-2 py-1 text-xs font-semibold cursor-pointer ${
+              className={`min-h-[44px] rounded-lg border px-2 py-1.5 text-xs font-semibold cursor-pointer ${
                 clayShape === 'perahu'
                   ? 'border-[#E09F2D] bg-[#FFC24F] text-[#1F3B60]'
                   : 'border-[#E2D3BC] bg-[#F5EAD8] text-[#1F3B60] hover:bg-white'
@@ -627,7 +646,7 @@ export function TerapungTenggelamLab({
 
       {/* Alat Bantu Toggles */}
       <div className="space-y-2">
-        <label className="flex min-h-[40px] cursor-pointer items-center justify-between rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-1.5 text-xs sm:text-sm font-medium text-[#1F3B60] hover:bg-white">
+        <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-1.5 text-xs sm:text-sm font-medium text-[#1F3B60] hover:bg-white">
           <span className="flex items-center gap-2">
             <Ruler className="h-4 w-4 text-[#2B7A9B]" />
             Tampilkan Massa & Volume
@@ -643,7 +662,7 @@ export function TerapungTenggelamLab({
           />
         </label>
 
-        <label className="flex min-h-[40px] cursor-pointer items-center justify-between rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-1.5 text-xs sm:text-sm font-medium text-[#1F3B60] hover:bg-white">
+        <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-1.5 text-xs sm:text-sm font-medium text-[#1F3B60] hover:bg-white">
           <span className="flex items-center gap-2">
             <ArrowUpDown className="h-4 w-4 text-[#2E9B6B]" />
             Tampilkan Panah Gaya
@@ -688,7 +707,7 @@ export function TerapungTenggelamLab({
               setSpeed(1);
             }}
             aria-pressed={speed === 1}
-            className={`min-h-[36px] rounded-xl border px-2 py-1 text-xs font-semibold cursor-pointer ${
+            className={`min-h-[44px] rounded-xl border px-2 py-1.5 text-xs font-semibold cursor-pointer ${
               speed === 1
                 ? 'border-[#E09F2D] bg-[#FFC24F] text-[#1F3B60] shadow-[0_2px_0_0_#E09F2D]'
                 : 'border-[#E2D3BC] bg-[#FFFBF2] text-[#1F3B60] hover:bg-white'
@@ -703,7 +722,7 @@ export function TerapungTenggelamLab({
               setSpeed(0.4);
             }}
             aria-pressed={speed === 0.4}
-            className={`min-h-[36px] rounded-xl border px-2 py-1 text-xs font-semibold cursor-pointer ${
+            className={`min-h-[44px] rounded-xl border px-2 py-1.5 text-xs font-semibold cursor-pointer ${
               speed === 0.4
                 ? 'border-[#E09F2D] bg-[#FFC24F] text-[#1F3B60] shadow-[0_2px_0_0_#E09F2D]'
                 : 'border-[#E2D3BC] bg-[#FFFBF2] text-[#1F3B60] hover:bg-white'
@@ -738,7 +757,7 @@ export function TerapungTenggelamLab({
 
   const canvasArea = (
     <div
-      className="relative flex-1 flex flex-col"
+      className="relative flex-1 min-h-0 flex flex-col"
       onDragOver={(e) => e.preventDefault()}
       onDrop={handleCanvasDrop}
     >
@@ -749,7 +768,7 @@ export function TerapungTenggelamLab({
         </span>
       </div>
 
-      <div className="relative flex-1 min-h-[340px]">
+      <div className="relative flex-1 min-h-[260px] lg:min-h-0">
         <canvas
           ref={canvasRef}
           data-testid="tank-canvas"

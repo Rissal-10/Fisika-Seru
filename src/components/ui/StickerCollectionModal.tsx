@@ -67,13 +67,13 @@ export function StickerCollectionModal({
                   )}
                 </div>
 
-                <span className="mt-2 font-mono text-[11px] font-bold text-[#2B7A9B]">
+                <span className="mt-2 font-mono text-xs font-bold text-[#2B7A9B]">
                   {sticker.code}
                 </span>
                 <h3 className="mt-0.5 font-display text-xs font-bold text-[#1F3B60] leading-tight">
                   {sticker.title}
                 </h3>
-                <p className="mt-0.5 text-[11px] text-[#526785]">{sticker.subtitle}</p>
+                <p className="mt-0.5 text-xs text-[#526785]">{sticker.subtitle}</p>
               </div>
             );
           })}

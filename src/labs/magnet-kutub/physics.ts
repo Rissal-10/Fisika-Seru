@@ -1,3 +1,5 @@
+import { PredictionSpec } from '../../data/predictions';
+
 export interface MagnetTestItem {
   id: string;
   label: string;
@@ -45,6 +47,7 @@ export interface MagnetMission {
   instruction: string;
   hint: string;
   explanation: string;
+  prediction?: PredictionSpec & { answer: string };
   subActivity: 'pilah' | 'mobil';
   requiredMagnetPole?: Pole;
   requiredCarPole?: Pole;
@@ -61,6 +64,11 @@ export const MAGNET_MISSIONS: MagnetMission[] = [
     hint: 'Benda dari besi dan baja bersifat magnetis. Kayu, plastik, serta logam aluminium tidak ditarik magnet.',
     explanation:
       'Magnet hanya menarik kuat benda feromagnetik seperti besi dan baja. Tidak semua logam bersifat magnetis—koin aluminium tidak menempel pada magnet!',
+    prediction: {
+      question: 'Apakah Koin Aluminium ditarik oleh magnet?',
+      options: ['Ditarik', 'Diam (Non-magnetis)'],
+      answer: 'Diam (Non-magnetis)',
+    },
     subActivity: 'pilah',
   },
   {
@@ -72,6 +80,11 @@ export const MAGNET_MISSIONS: MagnetMission[] = [
     hint: 'Kutub sejenis (U bertemu U) saling tolak-menolak. Pastikan magnet pendorong menghadap U lalu tekan Dorong Mobil!',
     explanation:
       'Dua kutub magnet yang sejenis (Utara–Utara atau Selatan–Selatan) saling tolak-menolak, menghasilkan gaya dorong tanpa sentuhan!',
+    prediction: {
+      question: 'Jika kutub sejenis (U bertemu U) berhadapan, mobil akan?',
+      options: ['Ditarik', 'Ditolak'],
+      answer: 'Ditolak',
+    },
     subActivity: 'mobil',
     requiredCarPole: 'U',
   },
@@ -84,6 +97,11 @@ export const MAGNET_MISSIONS: MagnetMission[] = [
     hint: 'Aktifkan checkbox Garis Medan Magnet, atur kedua kutub ke S, lalu tekan Dorong Mobil!',
     explanation:
       'Garis medan magnet keluar dari kutub Utara (U) menuju Selatan (S). Ketika S bertemu S, medan magnet saling menekan sehingga mobil meluncur ke finis.',
+    prediction: {
+      question: 'Jika kutub sejenis (S bertemu S) berhadapan, mobil akan?',
+      options: ['Ditarik', 'Ditolak'],
+      answer: 'Ditolak',
+    },
     subActivity: 'mobil',
     requiredCarPole: 'S',
     requiredMagnetPole: 'S',

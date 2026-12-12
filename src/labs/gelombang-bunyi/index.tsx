@@ -16,6 +16,7 @@ import { TactileButton } from '../../components/ui/TactileButton';
 import { comparePrediction, PredictionComparison } from '../../data/predictions';
 import { BOTI_STICKERS } from '../../data/stickers';
 import { LabMode, ModuleId, ObservationRecord, SharedLabRoutingProps } from '../../types/lab';
+import { useIsCompactViewport } from '../../utils/useIsCompactViewport';
 import {
   calculateWaveMetrics,
   WAVE_MISSIONS,
@@ -88,15 +89,22 @@ export function GelombangBunyiLab({
 
   const missionWonRef = useRef(false);
   const attemptRecordedRef = useRef(false);
+  const isCompact = useIsCompactViewport();
   const activeMission = WAVE_MISSIONS[missionIdx];
   const metrics = useMemo(() => calculateWaveMetrics(wave), [wave]);
 
   const actualPredictionOutcome = useMemo(() => {
+    if (activeMission.id === 'gb-m2') {
+      if (wave.amplitudePx > activeMission.initialState.amplitudePx + 10 || wonStars !== null) {
+        return 'Lebih Nyaring';
+      }
+      return null;
+    }
     if (movesCount === 0) return null;
     if (wave.freqHz > activeMission.initialState.freqHz) return 'Makin Pendek';
     if (wave.freqHz < activeMission.initialState.freqHz) return 'Makin Panjang';
     return 'Makin Pendek';
-  }, [activeMission.initialState.freqHz, movesCount, wave.freqHz]);
+  }, [activeMission.id, activeMission.initialState.amplitudePx, activeMission.initialState.freqHz, movesCount, wave.amplitudePx, wave.freqHz, wonStars]);
 
   const predictionComparison: PredictionComparison | null = useMemo(
     () => comparePrediction(selectedGuess, actualPredictionOutcome),
@@ -224,11 +232,13 @@ export function GelombangBunyiLab({
     setTimeout(() => setSavedToast(false), 1800);
   };
 
+  const waveMaxX = isCompact ? 406 : 640;
+
   const buildWavePath = (freqHz: number, ampPx: number, phaseOffset: number) => {
     const pts: string[] = [];
     const k = (freqHz / 340) * 0.036;
-    for (let x = 40; x <= 640; x += 8) {
-      const y = 175 - ampPx * Math.sin(k * (x - 40) - phaseOffset);
+    for (let x = 40; x <= waveMaxX; x += 8) {
+      const y = 170 - ampPx * Math.sin(k * (x - 40) - phaseOffset);
       pts.push(`${x},${y.toFixed(1)}`);
     }
     return pts.join(' ');
@@ -240,21 +250,22 @@ export function GelombangBunyiLab({
       ? buildWavePath(activeMission.targetFreqHz, activeMission.targetAmplitudePx, phase)
       : null;
 
-  // Longitudinal particles along x=50..630
+  // Longitudinal particles along oscilloscope width
   const longitudinalParticles = useMemo(() => {
     const items: { x: number; y: number }[] = [];
     const k = (wave.freqHz / 340) * 0.036;
     const dispScale = wave.amplitudePx * 0.25;
+    const cols = isCompact ? 17 : 28;
     for (let row = 0; row < 5; row++) {
-      const y = 120 + row * 28;
-      for (let col = 0; col < 28; col++) {
+      const y = 115 + row * 28;
+      for (let col = 0; col < cols; col++) {
         const baseX = 52 + col * 21;
         const dx = dispScale * Math.sin(k * (baseX - 40) - phase);
         items.push({ x: baseX + dx, y });
       }
     }
     return items;
-  }, [phase, wave.amplitudePx, wave.freqHz]);
+  }, [isCompact, phase, wave.amplitudePx, wave.freqHz]);
 
   const leftPanel = (
     <>
@@ -344,7 +355,7 @@ export function GelombangBunyiLab({
                 updateWave({ viewMode: vm });
               }}
               aria-pressed={wave.viewMode === vm}
-              className={`min-h-[38px] rounded-xl border px-2 py-1 text-xs font-semibold capitalize cursor-pointer ${
+              className={`min-h-[44px] rounded-xl border px-2 py-1 text-xs font-semibold capitalize cursor-pointer ${
                 wave.viewMode === vm
                   ? 'border-[#152842] bg-[#1F3B60] text-[#F5EAD8]'
                   : 'border-[#E2D3BC] bg-[#FFFBF2] text-[#1F3B60] hover:bg-white'
@@ -369,7 +380,7 @@ export function GelombangBunyiLab({
                 updateWave({ medium: med });
               }}
               aria-pressed={wave.medium === med}
-              className={`min-h-[38px] rounded-xl border px-2 py-1 text-xs font-semibold cursor-pointer ${
+              className={`min-h-[44px] rounded-xl border px-2 py-1 text-xs font-semibold cursor-pointer ${
                 wave.medium === med
                   ? 'border-[#E09F2D] bg-[#FFC24F] text-[#1F3B60]'
                   : 'border-[#E2D3BC] bg-[#FFFBF2] text-[#1F3B60] hover:bg-white'
@@ -381,7 +392,7 @@ export function GelombangBunyiLab({
         </div>
       </div>
 
-      <label className="flex min-h-[38px] cursor-pointer items-center justify-between rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-1.5 text-xs font-semibold text-[#1F3B60]">
+      <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-1.5 text-xs font-semibold text-[#1F3B60]">
         <span className="flex items-center gap-1.5">
           <Ruler className="h-4 w-4 text-[#2B7A9B]" />
           Penggaris Virtual (λ)
@@ -390,7 +401,7 @@ export function GelombangBunyiLab({
           type="checkbox"
           checked={showRuler}
           onChange={(e) => setShowRuler(e.target.checked)}
-          className="h-4 w-4 accent-[#1F3B60]"
+          className="h-5 w-5 accent-[#1F3B60]"
         />
       </label>
 
@@ -419,10 +430,10 @@ export function GelombangBunyiLab({
   );
 
   // Pixel length of one wavelength on oscilloscope
-  const lambdaPx = Math.min(540, (2 * Math.PI) / ((wave.freqHz / 340) * 0.036));
+  const lambdaPx = Math.min(isCompact ? 350 : 540, (2 * Math.PI) / ((wave.freqHz / 340) * 0.036));
 
   const canvasArea = (
-    <div className="relative flex-1 flex flex-col">
+    <div className="relative flex-1 flex flex-col lg:min-h-0">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2D3BC] bg-[#F5EAD8]/80 px-4 py-2 text-xs sm:text-sm">
         <span className="inline-flex items-center gap-1.5 font-medium text-[#1F3B60]">
           <AudioLines className="h-4 w-4 text-[#2B7A9B]" />
@@ -433,15 +444,24 @@ export function GelombangBunyiLab({
         </span>
       </div>
 
-      <div className="relative flex-1 min-h-[340px] bg-[#152842] flex items-center justify-center p-4">
+      <div className="relative flex-1 min-h-[300px] lg:min-h-0 bg-[#152842] flex items-center justify-center p-2 sm:p-4">
         <svg
-          viewBox="0 0 680 350"
+          viewBox={isCompact ? '0 0 440 340' : '0 0 680 350'}
           className="w-full h-full max-h-[540px]"
           aria-label="Osiloskop Gelombang dan Bunyi"
         >
           {/* Grid */}
-          <rect x="20" y="20" width="640" height="310" rx="16" fill="#1A3152" stroke="#2B7A9B" strokeWidth="2.5" />
-          <line x1="40" y1="175" x2="640" y2="175" stroke="#2B7A9B" strokeDasharray="6 6" strokeWidth="1.5" />
+          <rect
+            x="18"
+            y="18"
+            width={isCompact ? 404 : 644}
+            height={isCompact ? 304 : 314}
+            rx="16"
+            fill="#1A3152"
+            stroke="#2B7A9B"
+            strokeWidth="2.5"
+          />
+          <line x1="40" y1="170" x2={waveMaxX} y2="170" stroke="#2B7A9B" strokeDasharray="6 6" strokeWidth="1.5" />
 
           {wave.viewMode === 'transversal' ? (
             <>
@@ -469,24 +489,40 @@ export function GelombangBunyiLab({
               {longitudinalParticles.map((pt, idx) => (
                 <circle key={idx} cx={pt.x} cy={pt.y} r="4.5" fill="#FFC24F" opacity="0.9" />
               ))}
-              <text x="340" y="75" textAnchor="middle" fill="#F5EAD8" fontSize="12" fontWeight="bold">
-                Rapatan & Regangan Gelombang Longitudinal
+              <text
+                x={isCompact ? 220 : 340}
+                y="75"
+                textAnchor="middle"
+                fill="#F5EAD8"
+                fontSize={isCompact ? 13.5 : 12}
+                fontWeight="bold"
+              >
+                Rapatan & Regangan Longitudinal
               </text>
             </g>
           )}
 
           {/* Virtual Ruler */}
           {showRuler && (
-            <g transform="translate(40, 278)">
-              <rect x="0" y="0" width={lambdaPx} height="28" rx="6" fill="#F5EAD8" stroke="#E2D3BC" strokeWidth="2" />
+            <g transform="translate(40, 272)">
+              <rect
+                x="0"
+                y="0"
+                width={Math.max(125, lambdaPx)}
+                height={isCompact ? 32 : 28}
+                rx="6"
+                fill="#F5EAD8"
+                stroke="#E2D3BC"
+                strokeWidth="2"
+              />
               <line x1="0" y1="-16" x2="0" y2="8" stroke="#FFC24F" strokeWidth="2" strokeDasharray="3 3" />
               <line x1={lambdaPx} y1="-16" x2={lambdaPx} y2="8" stroke="#FFC24F" strokeWidth="2" strokeDasharray="3 3" />
               <text
-                x={Math.max(52, lambdaPx / 2)}
-                y="18"
+                x={Math.max(62, lambdaPx / 2)}
+                y={isCompact ? 21 : 18}
                 textAnchor="middle"
                 fill="#1F3B60"
-                fontSize="12"
+                fontSize={isCompact ? 13.5 : 12}
                 fontWeight="bold"
               >
                 1 λ = {metrics.wavelengthM.toFixed(2)} m
@@ -495,8 +531,10 @@ export function GelombangBunyiLab({
           )}
 
           {mode === 'mission' && (
-            <text x="44" y="46" fill="#2E9B6B" fontSize="11" fontWeight="bold">
-              --- Garis Hijau: Gelombang Target ({activeMission.targetFreqHz} Hz, A={activeMission.targetAmplitudePx} px)
+            <text x="34" y="45" fill="#2E9B6B" fontSize={isCompact ? 12.5 : 11} fontWeight="bold">
+              {isCompact
+                ? `--- Target: ${activeMission.targetFreqHz} Hz, A=${activeMission.targetAmplitudePx}px`
+                : `--- Garis Hijau: Gelombang Target (${activeMission.targetFreqHz} Hz, A=${activeMission.targetAmplitudePx} px)`}
             </text>
           )}
         </svg>

@@ -18,6 +18,7 @@ import { TactileButton } from '../../components/ui/TactileButton';
 import { comparePrediction, PredictionComparison } from '../../data/predictions';
 import { BOTI_STICKERS } from '../../data/stickers';
 import { LabMode, ModuleId, ObservationRecord, SharedLabRoutingProps } from '../../types/lab';
+import { useIsCompactViewport } from '../../utils/useIsCompactViewport';
 import {
   CIRCUIT_MISSIONS,
   CircuitState,
@@ -89,10 +90,21 @@ export function RangkaianListrikLab({
 
   const missionWonRef = useRef(false);
   const attemptRecordedRef = useRef(false);
+  const isCompact = useIsCompactViewport();
   const activeMission = CIRCUIT_MISSIONS[missionIdx];
   const evaluation = useMemo(() => evaluateCircuit(circuit), [circuit]);
 
   const actualPredictionOutcome = useMemo(() => {
+    if (activeMission.winType === 'bright_two_batteries') {
+      if (
+        wonStars !== null ||
+        (circuit.batteryCount > 1 &&
+          (evaluation.lampABrightness > 0 || evaluation.lampBBrightness > 0))
+      ) {
+        return 'Makin Terang';
+      }
+      return null;
+    }
     if (movesCount === 0) return null;
     const activeLamps = [
       circuit.slotA === 'lampu' ? evaluation.lampABrightness > 0 : null,
@@ -101,7 +113,7 @@ export function RangkaianListrikLab({
     if (activeLamps.length === 0 || activeLamps.every((lit) => !lit)) return 'Semua Padam';
     if (activeLamps.every((lit) => lit)) return 'Semua Menyala';
     return 'Sebagian Menyala';
-  }, [circuit.slotA, circuit.slotB, evaluation, movesCount]);
+  }, [activeMission.winType, circuit.batteryCount, circuit.slotA, circuit.slotB, evaluation, movesCount, wonStars]);
 
   const predictionComparison: PredictionComparison | null = useMemo(
     () => comparePrediction(selectedGuess, actualPredictionOutcome),
@@ -217,7 +229,7 @@ export function RangkaianListrikLab({
   const renderSlotControls = (label: string, value: SlotComponent, key: 'slotA' | 'slotB') => (
     <div className="space-y-1.5 rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] p-2.5">
       <span className="block font-display text-xs font-bold text-[#1F3B60]">{label}</span>
-      <div className="grid grid-cols-3 gap-1">
+      <div className="grid grid-cols-3 gap-1.5">
         {(
           [
             { id: 'lampu', text: 'Bohlam' },
@@ -230,7 +242,7 @@ export function RangkaianListrikLab({
             type="button"
             onClick={() => updateCircuit({ [key]: opt.id } as Partial<CircuitState>)}
             aria-pressed={value === opt.id}
-            className={`min-h-[34px] rounded-lg border px-1.5 py-1 text-[11px] font-semibold cursor-pointer ${
+            className={`min-h-[44px] rounded-lg border px-2 py-1 text-xs font-semibold cursor-pointer ${
               value === opt.id
                 ? 'border-[#E09F2D] bg-[#FFC24F] text-[#1F3B60]'
                 : 'border-[#E2D3BC] bg-[#F5EAD8] text-[#1F3B60] hover:bg-white'
@@ -293,7 +305,7 @@ export function RangkaianListrikLab({
               type="button"
               onClick={() => updateCircuit({ topology: topo })}
               aria-pressed={circuit.topology === topo}
-              className={`min-h-[40px] rounded-xl border px-3 py-1.5 text-xs font-semibold cursor-pointer ${
+              className={`min-h-[44px] rounded-xl border px-3 py-1.5 text-xs font-semibold cursor-pointer ${
                 circuit.topology === topo
                   ? 'border-[#152842] bg-[#1F3B60] text-[#F5EAD8] shadow-[0_2px_0_0_#152842]'
                   : 'border-[#E2D3BC] bg-[#FFFBF2] text-[#1F3B60] hover:bg-white'
@@ -322,7 +334,7 @@ export function RangkaianListrikLab({
               type="button"
               onClick={() => updateCircuit({ batteryCount: cnt })}
               aria-pressed={circuit.batteryCount === cnt}
-              className={`min-h-[38px] rounded-xl border px-2 py-1 text-xs font-bold cursor-pointer ${
+              className={`min-h-[44px] rounded-xl border px-2 py-1 text-xs font-bold cursor-pointer ${
                 circuit.batteryCount === cnt
                   ? 'border-[#E09F2D] bg-[#FFC24F] text-[#1F3B60]'
                   : 'border-[#E2D3BC] bg-[#FFFBF2] text-[#1F3B60] hover:bg-white'
@@ -346,7 +358,7 @@ export function RangkaianListrikLab({
           Sakelar Utama: {circuit.mainSwitchClosed ? 'ON (Tertutup)' : 'OFF (Terbuka)'}
         </TactileButton>
 
-        <label className="flex min-h-[38px] cursor-pointer items-center justify-between rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-1.5 text-xs font-medium text-[#1F3B60]">
+        <label className="flex min-h-[44px] cursor-pointer items-center justify-between rounded-xl border border-[#E2D3BC] bg-[#FFFBF2] px-3 py-1.5 text-xs font-medium text-[#1F3B60]">
           <span className="flex items-center gap-1.5">
             <Zap className="h-4 w-4 text-[#E05A47]" />
             Kabel Pintas (Uji Korsleting)
@@ -355,7 +367,7 @@ export function RangkaianListrikLab({
             type="checkbox"
             checked={circuit.bypassWireClosed}
             onChange={(e) => updateCircuit({ bypassWireClosed: e.target.checked })}
-            className="h-4 w-4 accent-[#E05A47]"
+            className="h-5 w-5 accent-[#E05A47]"
           />
         </label>
       </div>
@@ -385,11 +397,22 @@ export function RangkaianListrikLab({
       : '#526785';
 
   const renderBulbSvg = (cx: number, cy: number, brightness: number, slot: SlotComponent, label: string) => {
+    const labelFont = isCompact ? 13 : 11;
     if (slot === 'kosong') {
       return (
         <g>
-          <rect x={cx - 34} y={cy - 18} width="68" height="36" rx="8" fill="#1F3B60" stroke="#526785" strokeWidth="2" strokeDasharray="5 4" />
-          <text x={cx} y={cy + 4} textAnchor="middle" fill="#F5EAD8" fontSize="11" fontWeight="bold">
+          <rect
+            x={isCompact ? cx - 44 : cx - 34}
+            y={cy - 20}
+            width={isCompact ? 88 : 68}
+            height="40"
+            rx="8"
+            fill="#1F3B60"
+            stroke="#526785"
+            strokeWidth="2"
+            strokeDasharray="5 4"
+          />
+          <text x={cx} y={cy + 5} textAnchor="middle" fill="#F5EAD8" fontSize={labelFont} fontWeight="bold">
             {label} Kosong
           </text>
         </g>
@@ -398,9 +421,16 @@ export function RangkaianListrikLab({
     if (slot === 'kabel') {
       return (
         <g>
-          <line x1={cx - 40} y1={cy} x2={cx + 40} y2={cy} stroke={wireColor} strokeWidth="6" strokeLinecap="round" />
-          <rect x={cx - 28} y={cy - 26} width="56" height="18" rx="5" fill="#1F3B60" />
-          <text x={cx} y={cy - 13} textAnchor="middle" fill="#F5EAD8" fontSize="10" fontWeight="bold">
+          <line x1={cx - 42} y1={cy} x2={cx + 42} y2={cy} stroke={wireColor} strokeWidth="6" strokeLinecap="round" />
+          <rect
+            x={isCompact ? cx - 40 : cx - 28}
+            y={cy - 28}
+            width={isCompact ? 80 : 56}
+            height="22"
+            rx="5"
+            fill="#1F3B60"
+          />
+          <text x={cx} y={cy - 13} textAnchor="middle" fill="#F5EAD8" fontSize={isCompact ? 12 : 10} fontWeight="bold">
             {label}: Kabel
           </text>
         </g>
@@ -416,22 +446,30 @@ export function RangkaianListrikLab({
         <circle
           cx={cx}
           cy={cy - 8}
-          r="20"
+          r={isCompact ? 22 : 20}
           fill={lit ? '#FFC24F' : '#2B466B'}
           fillOpacity={lit ? 0.55 + brightness * 0.45 : 0.85}
           stroke="#FFFBF2"
           strokeWidth="2.5"
         />
         <rect x={cx - 10} y={cy + 10} width="20" height="12" rx="3" fill="#E2D3BC" stroke="#1F3B60" strokeWidth="2" />
-        <text x={cx} y={cy + 36} textAnchor="middle" fill="#F5EAD8" fontSize="11" fontWeight="bold">
+        <text x={cx} y={cy + 39} textAnchor="middle" fill="#F5EAD8" fontSize={labelFont} fontWeight="bold">
           {label} ({lit ? `${Math.round(brightness * 100)}%` : 'Padam'})
         </text>
       </g>
     );
   };
 
+  const boardW = isCompact ? 408 : 640;
+  const boardH = isCompact ? 380 : 340;
+  const leftRailX = isCompact ? 86 : 110;
+  const rightRailX = isCompact ? 396 : 560;
+  const topY = isCompact ? 95 : 95;
+  const bottomY = isCompact ? 335 : 285;
+  const midY = (topY + bottomY) / 2;
+
   const canvasArea = (
-    <div className="relative flex-1 flex flex-col">
+    <div className="relative flex-1 flex flex-col lg:min-h-0">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2D3BC] bg-[#F5EAD8]/80 px-4 py-2 text-xs sm:text-sm">
         <span className={`font-medium flex items-center gap-1.5 ${evaluation.isShortCircuit ? 'text-[#B83E2D] font-bold' : 'text-[#1F3B60]'}`}>
           {evaluation.isShortCircuit && <AlertTriangle className="h-4 w-4 text-[#E05A47]" />}
@@ -442,72 +480,99 @@ export function RangkaianListrikLab({
         </span>
       </div>
 
-      <div className="relative flex-1 min-h-[360px] bg-[#152842] flex items-center justify-center p-4">
+      <div className="relative flex-1 min-h-[320px] lg:min-h-0 bg-[#152842] flex items-center justify-center p-2 sm:p-4">
         <svg
-          viewBox="0 0 680 380"
+          viewBox={isCompact ? '0 0 440 420' : '0 0 680 380'}
           className="w-full h-full max-h-[540px]"
           aria-label="Papan sirkuit rangkaian listrik"
         >
-          {/* Board grid dots */}
-          <rect x="20" y="20" width="640" height="340" rx="18" fill="#1A3152" stroke="#2B7A9B" strokeWidth="2.5" />
+          {/* Board frame */}
+          <rect x="16" y="20" width={boardW} height={boardH} rx="18" fill="#1A3152" stroke="#2B7A9B" strokeWidth="2.5" />
 
           {/* Main Loop / Rails */}
           {circuit.topology === 'seri' ? (
             <>
               <path
-                d="M110 190 V95 H560 V285 H110 V190"
+                d={`M${leftRailX} ${midY} V${topY} H${rightRailX} V${bottomY} H${leftRailX} V${midY}`}
                 fill="none"
                 stroke={wireColor}
                 strokeWidth="6"
                 strokeLinejoin="round"
               />
-              {renderBulbSvg(290, 95, evaluation.lampABrightness, circuit.slotA, 'Slot A')}
-              {renderBulbSvg(470, 95, evaluation.lampBBrightness, circuit.slotB, 'Slot B')}
+              {renderBulbSvg(isCompact ? 205 : 290, topY, evaluation.lampABrightness, circuit.slotA, 'Slot A')}
+              {renderBulbSvg(isCompact ? 332 : 470, topY, evaluation.lampBBrightness, circuit.slotB, 'Slot B')}
             </>
           ) : (
             <>
-              {/* Outer rail + inner parallel branch */}
               <path
-                d="M110 190 V80 H560 V300 H110 V190"
+                d={`M${leftRailX} ${midY} V${isCompact ? 85 : 80} H${rightRailX} V${bottomY} H${leftRailX} V${midY}`}
                 fill="none"
                 stroke={wireColor}
                 strokeWidth="6"
                 strokeLinejoin="round"
               />
-              <line x1="210" y1="180" x2="560" y2="180" stroke={wireColor} strokeWidth="6" />
-              <line x1="210" y1="80" x2="210" y2="180" stroke={wireColor} strokeWidth="6" />
-              <circle cx="210" cy="80" r="6" fill="#FFC24F" />
-              <circle cx="560" cy="180" r="6" fill="#FFC24F" />
-              {renderBulbSvg(385, 80, evaluation.lampABrightness, circuit.slotA, 'Jalur A')}
-              {renderBulbSvg(385, 180, evaluation.lampBBrightness, circuit.slotB, 'Jalur B')}
+              <line
+                x1={isCompact ? 165 : 210}
+                y1={isCompact ? 200 : 180}
+                x2={rightRailX}
+                y2={isCompact ? 200 : 180}
+                stroke={wireColor}
+                strokeWidth="6"
+              />
+              <line
+                x1={isCompact ? 165 : 210}
+                y1={isCompact ? 85 : 80}
+                x2={isCompact ? 165 : 210}
+                y2={isCompact ? 200 : 180}
+                stroke={wireColor}
+                strokeWidth="6"
+              />
+              <circle cx={isCompact ? 165 : 210} cy={isCompact ? 85 : 80} r="6" fill="#FFC24F" />
+              <circle cx={rightRailX} cy={isCompact ? 200 : 180} r="6" fill="#FFC24F" />
+              {renderBulbSvg(isCompact ? 280 : 385, isCompact ? 85 : 80, evaluation.lampABrightness, circuit.slotA, 'Jalur A')}
+              {renderBulbSvg(isCompact ? 280 : 385, isCompact ? 200 : 180, evaluation.lampBBrightness, circuit.slotB, 'Jalur B')}
             </>
           )}
 
           {/* Optional Short Circuit Bypass Wire */}
           {circuit.bypassWireClosed && (
             <g>
-              <line x1="175" y1="95" x2="175" y2="285" stroke="#E05A47" strokeWidth="6" strokeDasharray="8 5" />
-              {/* Cartoon puffing smoke */}
-              <circle cx="175" cy="175" r="22" fill="#FFFBF2" opacity="0.85" />
-              <circle cx="195" cy="155" r="16" fill="#F5EAD8" opacity="0.8" />
-              <circle cx="156" cy="158" r="14" fill="#E2D3BC" opacity="0.8" />
-              <text x="175" y="180" textAnchor="middle" fill="#B83E2D" fontSize="11" fontWeight="bold">
+              <line
+                x1={isCompact ? 136 : 175}
+                y1={topY}
+                x2={isCompact ? 136 : 175}
+                y2={bottomY}
+                stroke="#E05A47"
+                strokeWidth="6"
+                strokeDasharray="8 5"
+              />
+              <circle cx={isCompact ? 136 : 175} cy={midY - 12} r="22" fill="#FFFBF2" opacity="0.88" />
+              <circle cx={(isCompact ? 136 : 175) + 20} cy={midY - 32} r="16" fill="#F5EAD8" opacity="0.82" />
+              <circle cx={(isCompact ? 136 : 175) - 18} cy={midY - 28} r="14" fill="#E2D3BC" opacity="0.82" />
+              <text
+                x={isCompact ? 136 : 175}
+                y={midY - 7}
+                textAnchor="middle"
+                fill="#B83E2D"
+                fontSize={isCompact ? 13 : 11}
+                fontWeight="bold"
+              >
                 ASAP!
               </text>
             </g>
           )}
 
           {/* Battery Bank on Left */}
-          <g transform="translate(76, 145)">
-            <rect x="0" y="0" width="68" height="90" rx="10" fill="#E05A47" stroke="#FFFBF2" strokeWidth="3" />
-            <rect x="20" y="-10" width="28" height="10" rx="3" fill="#FFC24F" />
-            <text x="34" y="34" textAnchor="middle" fill="#FFFBF2" fontSize="13" fontWeight="bold">
+          <g transform={`translate(${isCompact ? 46 : 76}, ${midY - 45})`}>
+            <rect x="0" y="0" width={isCompact ? 78 : 68} height="90" rx="10" fill="#E05A47" stroke="#FFFBF2" strokeWidth="3" />
+            <rect x={isCompact ? 25 : 20} y="-10" width="28" height="10" rx="3" fill="#FFC24F" />
+            <text x={isCompact ? 39 : 34} y="34" textAnchor="middle" fill="#FFFBF2" fontSize={isCompact ? 14 : 13} fontWeight="bold">
               {circuit.batteryCount} Baterai
             </text>
-            <text x="34" y="54" textAnchor="middle" fill="#FFC24F" fontSize="14" fontWeight="bold">
+            <text x={isCompact ? 39 : 34} y="56" textAnchor="middle" fill="#FFC24F" fontSize={isCompact ? 16 : 14} fontWeight="bold">
               {evaluation.voltageV.toFixed(1)} V
             </text>
-            <text x="34" y="76" textAnchor="middle" fill="#FFFBF2" fontSize="12" fontWeight="bold">
+            <text x={isCompact ? 39 : 34} y="78" textAnchor="middle" fill="#FFFBF2" fontSize={isCompact ? 13 : 12} fontWeight="bold">
               + / -
             </text>
           </g>
@@ -518,16 +583,23 @@ export function RangkaianListrikLab({
             className="cursor-pointer"
           >
             <rect
-              x="295"
-              y="265"
-              width="120"
-              height="40"
+              x={isCompact ? 195 : 295}
+              y={bottomY - 22}
+              width={isCompact ? 145 : 120}
+              height="44"
               rx="10"
               fill={circuit.mainSwitchClosed ? '#2E9B6B' : '#526785'}
               stroke="#FFFBF2"
               strokeWidth="2.5"
             />
-            <text x="355" y="290" textAnchor="middle" fill="#FFFBF2" fontSize="13" fontWeight="bold">
+            <text
+              x={isCompact ? 267 : 355}
+              y={bottomY + 5}
+              textAnchor="middle"
+              fill="#FFFBF2"
+              fontSize={isCompact ? 15 : 13}
+              fontWeight="bold"
+            >
               Sakelar: {circuit.mainSwitchClosed ? 'ON' : 'OFF'}
             </text>
           </g>

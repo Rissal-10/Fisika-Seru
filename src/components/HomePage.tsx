@@ -14,6 +14,7 @@ import { LabCardSvg } from './LabCardSvg';
 import { BrandLogo } from './ui/BrandLogo';
 import { PWAInstallButton } from './ui/PWAInstallButton';
 import { TactileButton } from './ui/TactileButton';
+import heroLabImg from '../assets/images/hero_fisikaseru_lab_1797058742369.webp';
 
 interface HomePageProps {
   onSelectLab: (moduleId: ModuleId) => void;
@@ -134,7 +135,7 @@ export function HomePage({
               type="button"
               onClick={onToggleMute}
               aria-label={isMuted ? 'Nyalakan suara' : 'Matikan suara'}
-              className={`tactile-btn inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#2B7A9B]/60 bg-[#152842] px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#F5EAD8] shadow-[0_2px_0_0_#0D1B2E] hover:bg-[#19304F] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC24F]`}
+              className={`tactile-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#2B7A9B]/60 bg-[#152842] px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#F5EAD8] shadow-[0_2px_0_0_#0D1B2E] hover:bg-[#19304F] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC24F]`}
             >
               {isMuted ? (
                 <VolumeX className="h-4 w-4 text-[#F5EAD8]/70" />
@@ -225,7 +226,7 @@ export function HomePage({
                 </div>
               ) : (
                 <img
-                  src="/src/assets/images/hero_fisikaseru_lab_1797058742369.jpg"
+                  src={heroLabImg}
                   alt="Meja eksperimen FisikaSeru dengan timbangan jungkat-jungkit dan gelas ukur air"
                   referrerPolicy="no-referrer"
                   onError={() => setHeroError(true)}
@@ -270,7 +271,7 @@ export function HomePage({
                       setFilter(opt.id);
                     }}
                     aria-pressed={filter === opt.id}
-                    className={`min-h-[38px] rounded-lg px-4 py-1.5 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC24F] ${
+                    className={`min-h-[44px] rounded-lg px-4 py-1.5 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC24F] ${
                       filter === opt.id
                         ? 'bg-[#FFC24F] text-[#1F3B60] shadow-sm'
                         : 'text-[#F5EAD8]/85 hover:text-white'

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Award, Check, HelpCircle, Share2 } from 'lucide-react';
-import { MODULE_PREDICTIONS, PredictionComparison } from '../../data/predictions';
+import { MODULE_PREDICTIONS, PredictionComparison, PredictionSpec } from '../../data/predictions';
 import { ModuleId } from '../../types/lab';
 import { buildTeacherShareUrl } from '../../utils/teacherMode';
 import { SpeakButton } from './SpeakButton';
@@ -11,6 +11,7 @@ export interface SimpleMissionItem {
   level: number;
   title: string;
   instruction: string;
+  prediction?: PredictionSpec;
 }
 
 interface MissionPanelCardProps {
@@ -56,7 +57,8 @@ export function MissionPanelCard({
 }: MissionPanelCardProps) {
   const [copiedLink, setCopiedLink] = useState(false);
   const active = missions[missionIdx];
-  const predictionSpec = moduleId ? MODULE_PREDICTIONS[moduleId] : null;
+  const predictionSpec =
+    active.prediction ?? (moduleId ? MODULE_PREDICTIONS[moduleId] : null);
   const activeStars = getStars(active.id);
 
   const handleCopyTeacherLink = async () => {
@@ -73,12 +75,12 @@ export function MissionPanelCard({
 
   return (
     <div className="space-y-2.5 rounded-xl border-2 border-[#E09F2D] bg-[#FFFBF2] p-3.5 text-[#1F3B60]">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-[#1F3B60]">
           <BotiBadge />
           Pilih Level
         </span>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
           {missions.map((m, idx) => {
             const earned = getStars(m.id);
             return (
@@ -87,7 +89,7 @@ export function MissionPanelCard({
                 type="button"
                 onClick={() => onSelectMission(idx)}
                 aria-label={`Pilih ${m.title}`}
-                className={`min-h-[34px] min-w-[34px] rounded-lg px-2 text-xs font-bold transition-colors cursor-pointer ${
+                className={`min-h-[44px] min-w-[44px] rounded-lg px-2.5 text-sm font-bold transition-colors cursor-pointer ${
                   missionIdx === idx
                     ? 'bg-[#FFC24F] text-[#1F3B60] shadow-sm'
                     : 'bg-[#F5EAD8] text-[#1F3B60] border border-[#E2D3BC] hover:bg-white'
@@ -112,7 +114,7 @@ export function MissionPanelCard({
           {active.instruction}
         </p>
         {feedbackText && (
-          <p className="mt-1.5 rounded-lg bg-[#F5EAD8] px-2.5 py-1.5 text-[11px] font-medium text-[#1F3B60]">
+          <p className="mt-1.5 rounded-lg bg-[#F5EAD8] px-2.5 py-1.5 text-xs font-medium text-[#1F3B60]">
             {feedbackText}
           </p>
         )}
@@ -120,8 +122,8 @@ export function MissionPanelCard({
 
       {/* F-01: Tebak dulu sebelum jalankan */}
       {predictionSpec && onSelectGuess && (
-        <div className="space-y-1.5 rounded-lg border border-[#E2D3BC] bg-[#F5EAD8]/65 p-2.5">
-          <span className="block text-[11px] font-bold text-[#1F3B60]">
+        <div className="space-y-2 rounded-lg border border-[#E2D3BC] bg-[#F5EAD8]/65 p-2.5">
+          <span className="block text-xs font-bold text-[#1F3B60]">
             Tebak Dulu: {predictionSpec.question}
           </span>
           <div className="flex flex-wrap gap-1.5">
@@ -131,9 +133,10 @@ export function MissionPanelCard({
                 <button
                   key={opt}
                   type="button"
+                  disabled={predictionComparison !== null}
                   onClick={() => onSelectGuess(opt)}
                   aria-pressed={activeOpt}
-                  className={`min-h-[30px] rounded-lg border px-2 py-1 text-[11px] font-semibold cursor-pointer ${
+                  className={`min-h-[44px] rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed ${
                     activeOpt
                       ? 'border-[#152842] bg-[#1F3B60] text-[#FFFBF2]'
                       : 'border-[#E2D3BC] bg-white text-[#1F3B60] hover:bg-[#FFFBF2]'
@@ -146,7 +149,7 @@ export function MissionPanelCard({
           </div>
           {predictionComparison && (
             <p
-              className={`rounded-md px-2 py-1 text-[11px] font-semibold ${
+              className={`rounded-md px-2.5 py-1.5 text-xs font-semibold ${
                 predictionComparison.matched
                   ? 'bg-[#2E9B6B]/15 text-[#1E6B49]'
                   : 'bg-[#FFC24F]/30 text-[#1F3B60]'
@@ -169,16 +172,16 @@ export function MissionPanelCard({
             type="button"
             onClick={handleCopyTeacherLink}
             title="Salin link misi ini untuk dibagikan guru"
-            className="inline-flex min-h-[36px] items-center justify-center gap-1 rounded-xl border border-[#E2D3BC] bg-[#F5EAD8] px-2.5 text-xs font-semibold text-[#1F3B60] hover:bg-white cursor-pointer"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#E2D3BC] bg-[#F5EAD8] px-3 text-xs font-semibold text-[#1F3B60] hover:bg-white cursor-pointer"
           >
             {copiedLink ? (
               <>
-                <Check className="h-3.5 w-3.5 text-[#2E9B6B]" />
+                <Check className="h-4 w-4 text-[#2E9B6B]" />
                 <span>Tersalin</span>
               </>
             ) : (
               <>
-                <Share2 className="h-3.5 w-3.5 text-[#2B7A9B]" />
+                <Share2 className="h-4 w-4 text-[#2B7A9B]" />
                 <span>Link Guru</span>
               </>
             )}
@@ -190,9 +193,9 @@ export function MissionPanelCard({
         <button
           type="button"
           onClick={onOpenResultCard}
-          className="inline-flex w-full min-h-[32px] items-center justify-center gap-1.5 rounded-lg border border-[#2B7A9B]/35 bg-white px-2.5 py-1 text-xs font-semibold text-[#1F3B60] hover:bg-[#F5EAD8]/60 cursor-pointer"
+          className="inline-flex w-full min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#2B7A9B]/35 bg-white px-3 py-1.5 text-xs font-semibold text-[#1F3B60] hover:bg-[#F5EAD8]/60 cursor-pointer"
         >
-          <Award className="h-3.5 w-3.5 text-[#E09F2D]" />
+          <Award className="h-4 w-4 text-[#E09F2D]" />
           <span>Kartu Hasil Siswa ({activeStars}/3★)</span>
         </button>
       )}

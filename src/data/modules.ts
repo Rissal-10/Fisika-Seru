@@ -1,4 +1,12 @@
 import { LabModuleMeta } from '../types/lab';
+import imgGelombangBunyi from '../assets/images/modul_gelombang_bunyi_1797064232711.webp';
+import imgJungkatJungkit from '../assets/images/modul_jungkat_jungkit_1797058739843.webp';
+import imgKomporWujudZat from '../assets/images/modul_kompor_wujud_zat_1797064233918.webp';
+import imgMagnetKutub from '../assets/images/modul_magnet_kutub_1797064232398.webp';
+import imgRollerCoaster from '../assets/images/modul_roller_coaster_1797064232487.webp';
+import imgTarikTambang from '../assets/images/modul_tarik_tambang_1797064234874.webp';
+import imgTekananHidrolik from '../assets/images/modul_tekanan_hidrolik_1797064233819.webp';
+import imgTerapungTenggelam from '../assets/images/modul_terapung_tenggelam_1797058742641.webp';
 
 export const LAB_MODULES: LabModuleMeta[] = [
   {
@@ -11,7 +19,7 @@ export const LAB_MODULES: LabModuleMeta[] = [
     concept: 'Pesawat Sederhana & Torsi',
     levels: ['SD'],
     gradeLabel: 'SD · Kelas 4–6',
-    image: '/src/assets/images/modul_jungkat_jungkit_1797058739843.jpg',
+    image: imgJungkatJungkit,
     missionCount: 4,
     maxStars: 12,
   },
@@ -25,7 +33,7 @@ export const LAB_MODULES: LabModuleMeta[] = [
     concept: 'Massa Jenis & Archimedes',
     levels: ['SD'],
     gradeLabel: 'SD · Kelas 4–6',
-    image: '/src/assets/images/modul_terapung_tenggelam_1797058742641.jpg',
+    image: imgTerapungTenggelam,
     missionCount: 4,
     maxStars: 12,
   },
@@ -65,7 +73,7 @@ export const LAB_MODULES: LabModuleMeta[] = [
     concept: 'Kemagnetan & Kutub',
     levels: ['SD'],
     gradeLabel: 'SD · Kelas 4–6',
-    image: '/src/assets/images/modul_magnet_kutub_1797064232398.jpg',
+    image: imgMagnetKutub,
     missionCount: 3,
     maxStars: 9,
   },
@@ -79,7 +87,7 @@ export const LAB_MODULES: LabModuleMeta[] = [
     concept: 'Kekekalan Energi Mekanik',
     levels: ['SMP'],
     gradeLabel: 'SMP · Kelas 7–9',
-    image: '/src/assets/images/modul_roller_coaster_1797064232487.jpg',
+    image: imgRollerCoaster,
     missionCount: 3,
     maxStars: 9,
   },
@@ -93,7 +101,7 @@ export const LAB_MODULES: LabModuleMeta[] = [
     concept: 'Hukum Newton & Resultan Gaya',
     levels: ['SMP'],
     gradeLabel: 'SMP · Kelas 7–9',
-    image: '/src/assets/images/modul_tarik_tambang_1797064234874.jpg',
+    image: imgTarikTambang,
     missionCount: 3,
     maxStars: 9,
   },
@@ -107,7 +115,7 @@ export const LAB_MODULES: LabModuleMeta[] = [
     concept: 'Getaran, Gelombang & Bunyi',
     levels: ['SMP'],
     gradeLabel: 'SMP · Kelas 7–9',
-    image: '/src/assets/images/modul_gelombang_bunyi_1797064232711.jpg',
+    image: imgGelombangBunyi,
     missionCount: 3,
     maxStars: 9,
   },
@@ -121,7 +129,7 @@ export const LAB_MODULES: LabModuleMeta[] = [
     concept: 'Kalor & Perubahan Wujud',
     levels: ['SMP'],
     gradeLabel: 'SMP · Kelas 7–9',
-    image: '/src/assets/images/modul_kompor_wujud_zat_1797064233918.jpg',
+    image: imgKomporWujudZat,
     missionCount: 3,
     maxStars: 9,
   },
@@ -135,7 +143,7 @@ export const LAB_MODULES: LabModuleMeta[] = [
     concept: 'Hukum Pascal & Hidrostatika',
     levels: ['SMP'],
     gradeLabel: 'SMP · Kelas 7–9',
-    image: '/src/assets/images/modul_tekanan_hidrolik_1797064233819.jpg',
+    image: imgTekananHidrolik,
     missionCount: 3,
     maxStars: 9,
   },

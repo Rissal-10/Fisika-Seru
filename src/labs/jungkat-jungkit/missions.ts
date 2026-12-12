@@ -73,6 +73,11 @@ export const SEESAW_MISSIONS: SeesawMission[] = [
     hint: 'Pilih 2 Katrol atau 3 Katrol agar gaya tarik berkurang separuh atau sepertiganya, lalu klik Angkat Ember!',
     explanation:
       'Katrol majemuk membagi berat beban ke beberapa utas tali. Dengan 2 katrol gaya tarik menjadi 1/2 kali berat, dan dengan 3 katrol menjadi 1/3 kali berat!',
+    prediction: {
+      question: 'Jika jumlah katrol ditambah (1 menjadi 3), gaya tarik tali jadi?',
+      options: ['Makin Ringan', 'Tetap', 'Makin Berat'],
+      answer: 'Makin Ringan',
+    },
     subLab: 'katrol',
     initialObjects: [],
     availableItems: [],

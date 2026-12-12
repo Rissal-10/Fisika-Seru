@@ -1,3 +1,5 @@
+import { PredictionSpec } from '../../data/predictions';
+
 export type LiquidId = 'air' | 'minyak' | 'air_garam';
 
 export interface LiquidDef {
@@ -160,6 +162,7 @@ export interface TankMission {
   instruction: string;
   hint: string;
   explanation: string;
+  prediction?: PredictionSpec & { answer: string };
   initialLiquid: LiquidId;
   initialItems: Array<{
     type: TankItemType;

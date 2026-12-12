@@ -1,3 +1,5 @@
+import { PredictionSpec } from '../../data/predictions';
+
 export type CircuitTopology = 'seri' | 'paralel';
 export type SlotComponent = 'kosong' | 'lampu' | 'kabel';
 
@@ -147,6 +149,7 @@ export interface CircuitMission {
   instruction: string;
   hint: string;
   explanation: string;
+  prediction?: PredictionSpec & { answer: string };
   initialState: CircuitState;
   winType: 'light_one' | 'bright_two_batteries' | 'parallel_independent';
 }
@@ -180,6 +183,11 @@ export const CIRCUIT_MISSIONS: CircuitMission[] = [
     hint: 'Pilih 3 Baterai di panel kiri, pakai mode Seri dengan 1 Lampu + 1 Kabel, lalu tutup Sakelar.',
     explanation:
       'Menyusun baterai secara seri menjumlahkan tegangannya (1,5 V × 3 = 4,5 V), mendorong arus lebih besar sehingga bohlam bersinar lebih terang!',
+    prediction: {
+      question: 'Jika baterai seri ditambah dari 1 menjadi 3, nyala lampu jadi?',
+      options: ['Makin Terang', 'Tetap', 'Makin Redup'],
+      answer: 'Makin Terang',
+    },
     initialState: {
       topology: 'seri',
       batteryCount: 1,
